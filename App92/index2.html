@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <title>房貸寬限期完整分析｜十大情境試算</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#0a0d13;
+      --bg-soft:#0e131c;
+      --card:#141b26;
+      --card-2:#0f1622;
+      --border:#233040;
+      --border-soft:#1b2735;
+      --muted:#93a4be;
+      --accent:#7dc4ff;        /* 攤還期 / 主色 */
+      --accent2:#b9ff7d;        /* 投資 / 正向 */
+      --text:#e9eff8;
+      --warn:#ffb84d;
+      --danger:#ff6b6b;
+      --success:#51cf66;
+      --grid:#243242;
+      --grace-color:#ffb84d;    /* 寬限期 */
+      --repay-color:#7dc4ff;    /* 攤還期 */
+      --radius:18px;
+      --radius-sm:12px;
+      --shadow:0 18px 40px -24px rgba(0,0,0,.8);
+      --box1:#18222f;--box2:#0e1521;--hero1:#101824;--hero2:#0c121b;--field:#0a121c;--label:#cdd9ec;
+      --btn:#16202e;--btn-h:#1d2a3c;--canvas:#0b121b;--warn1:#3c2710;--warn2:#231708;--ok1:#163728;--ok2:#0e2117;
+      --ms1:#22384f;--ms2:#121f2e;--on-fill:#08121d;--compare:#9bb0c9;
+      --ring:0 0 0 3px rgba(125,196,255,.28);
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      background:
+        radial-gradient(1100px 520px at 12% -8%, rgba(125,196,255,.10), transparent 60%),
+        radial-gradient(900px 480px at 100% 0%, rgba(185,255,125,.06), transparent 55%),
+        var(--bg);
+      font-family:"Inter","Noto Sans TC",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Apple Color Emoji","Segoe UI Emoji";
+      font-size:15px;line-height:1.55;
+      -webkit-font-smoothing:antialiased;
+    }
+    .num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+    .wrap{max-width:1160px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(14px,4vw,28px) 64px}
+
+    /* ---------- Hero ---------- */
+    .hero{
+      position:relative;
+      border:1px solid var(--border-soft);
+      border-radius:var(--radius);
+      padding:clamp(20px,4vw,34px);
+      margin-bottom:clamp(18px,3vw,26px);
+      background:
+        linear-gradient(180deg, rgba(125,196,255,.08), transparent 70%),
+        linear-gradient(180deg,var(--hero1),var(--hero2));
+      overflow:hidden;
+    }
+    .hero::after{
+      content:"";position:absolute;inset:0 0 auto 0;height:3px;
+      background:linear-gradient(90deg,var(--grace-color),var(--accent) 55%,var(--accent2));
+      opacity:.9;
+    }
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;
+      font-size:12px;font-weight:600;letter-spacing:.18em;
+      color:var(--accent);text-transform:uppercase;margin-bottom:14px;
+    }
+    .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+    .title{font-size:clamp(24px,5vw,38px);font-weight:800;line-height:1.12;letter-spacing:-.02em;margin:0 0 10px}
+    .title .hl{color:var(--accent)}
+    .subtitle{color:var(--muted);max-width:60ch;margin:0;font-size:clamp(13px,2.2vw,15px)}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+    .hero-tags span{
+      font-size:12px;color:var(--muted);
+      border:1px solid var(--border);border-radius:999px;padding:6px 12px;
+      background:rgba(255,255,255,.02);
+    }
+
+    /* ---------- Cards ---------- */
+    .card{
+      background:linear-gradient(180deg,var(--card),var(--card-2));
+      border:1px solid var(--border-soft);
+      border-radius:var(--radius);
+      padding:clamp(16px,3vw,22px);
+      margin-bottom:16px;
+      box-shadow:var(--shadow);
+    }
+    .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+    .card-title{font-weight:700;font-size:16px;display:flex;align-items:center;gap:9px}
+    .card-title::before{content:"";width:4px;height:18px;border-radius:3px;background:var(--accent)}
+    .hint{color:var(--muted);font-size:13px}
+
+    /* ---------- Grid system (mobile-first) ---------- */
+    .grid{display:grid;gap:12px;grid-template-columns:1fr}
+    .grid-2,.grid-3,.grid-4,.stats,.two{display:grid;gap:12px;grid-template-columns:1fr}
+    @media(min-width:560px){
+      .grid-2,.two{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(min-width:760px){
+      .grid-3,.stats{grid-template-columns:repeat(3,1fr)}
+      .grid-4,.grid{grid-template-columns:repeat(4,1fr)}
+    }
+
+    /* ---------- Form ---------- */
+    .field label{display:block;font-weight:600;margin-bottom:7px;font-size:13px;color:var(--label)}
+    label{display:block;font-weight:600;margin-bottom:7px;font-size:13px}
+    input,select{
+      width:100%;padding:11px 13px;background:var(--field);color:var(--text);
+      border:1px solid var(--border);border-radius:var(--radius-sm);outline:none;
+      font:inherit;font-size:16px;font-variant-numeric:tabular-nums;
+      transition:border-color .15s, box-shadow .15s;
+    }
+    input:focus,select:focus{border-color:var(--accent);box-shadow:var(--ring)}
+    input:disabled{opacity:.55}
+    .field-hint{color:var(--muted);font-size:12.5px;margin-top:6px}
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .btn{
+      flex:1 1 auto;min-width:140px;
+      background:var(--btn);color:var(--text);border:1px solid var(--border);
+      padding:11px 16px;border-radius:var(--radius-sm);cursor:pointer;
+      font:inherit;font-weight:600;font-size:14px;
+      transition:transform .12s, background .15s, border-color .15s;
+    }
+    .btn:hover{background:var(--btn-h);transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn.accent{flex:1 1 100%;background:linear-gradient(135deg,#2f6ea8,#234f7f);border-color:#3a7bc0;color:#fff}
+    .btn.accent:hover{background:linear-gradient(135deg,#3a7cba,#2a5d92)}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    @media(min-width:560px){ .btn.accent{flex:0 0 auto;min-width:200px} }
+
+    /* ---------- Tabs ---------- */
+    .tabs{
+      display:flex;gap:6px;margin-bottom:20px;
+      border-bottom:1px solid var(--border);
+      overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+      scroll-snap-type:x proximity;
+    }
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{
+      flex:0 0 auto;scroll-snap-align:start;
+      padding:12px 16px;background:transparent;border:0;color:var(--muted);
+      cursor:pointer;font:inherit;font-weight:600;font-size:14px;
+      border-bottom:2.5px solid transparent;margin-bottom:-1px;
+      white-space:nowrap;transition:color .15s,border-color .15s;border-radius:8px 8px 0 0;
+    }
+    .tab:hover{color:var(--text);background:rgba(125,196,255,.06)}
+    .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+    .tab-content{display:none;animation:fade .25s ease}
+    .tab-content.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    /* ---------- Charts ---------- */
+    canvas{background:var(--canvas);border-radius:var(--radius-sm);border:1px solid var(--border-soft)}
+    .chart-container{position:relative;height:400px;width:100%}
+    @media(max-width:768px){.chart-container{height:300px}}
+    @media(max-width:420px){.chart-container{height:250px}}
+
+    /* ---------- Stat boxes ---------- */
+    .stat-box{
+      position:relative;
+      background:linear-gradient(160deg,var(--box1),var(--box2));
+      border:1px solid var(--border-soft);border-radius:var(--radius-sm);
+      padding:16px;overflow:hidden;
+    }
+    .stat-box::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent);opacity:.7}
+    .stat-label{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+    .stat-value{font-size:clamp(19px,4.5vw,23px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    .stat-sub{font-size:13px;color:var(--muted);margin-top:6px}
+    .stat-increase{color:var(--danger);font-weight:600}
+    .stat-saving{color:var(--accent2);font-weight:600}
+
+    /* ---------- Alert boxes ---------- */
+    .warning-box{
+      background:linear-gradient(135deg,var(--warn1),var(--warn2));
+      border:1px solid #8a540c;border-radius:var(--radius-sm);padding:14px 16px;margin-top:14px;display:none;
+    }
+    .warning-box.show{display:block}
+    .warning-icon{margin-right:8px;font-size:18px}
+    .warning-text{font-weight:600;color:var(--warn)}
+    .success-box{
+      background:linear-gradient(135deg,var(--ok1),var(--ok2));
+      border:1px solid #2d7a52;border-radius:var(--radius-sm);padding:14px 16px;margin-top:14px;
+    }
+    .success-text{font-weight:600;color:var(--success)}
+
+    /* ---------- Legend ---------- */
+    .legend{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+    .legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--label)}
+    .legend-color{width:14px;height:14px;border-radius:4px}
+
+    .checkbox-label{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;padding:4px 0}
+    .checkbox-label + .checkbox-label{margin-top:4px}
+    input[type="checkbox"]{width:auto;cursor:pointer;accent-color:var(--accent)}
+
+    /* shared flex row that wraps on mobile */
+    .split{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    .split > *{min-width:0}
+
+    .big-number{font-size:clamp(22px,6vw,30px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    .comparison-card{
+      background:linear-gradient(160deg,var(--box1),var(--box2));
+      border:1px solid var(--border);border-radius:var(--radius-sm);
+      padding:clamp(14px,3vw,20px);margin-bottom:16px;
+    }
+    .vs-divider{
+      text-align:center;font-size:18px;font-weight:700;color:var(--muted);
+      margin:18px 0;position:relative;letter-spacing:.1em;
+    }
+    .vs-divider::before,.vs-divider::after{
+      content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--border)
+    }
+    .vs-divider::before{left:0}.vs-divider::after{right:0}
+
+    /* ---------- Pressure indicator ---------- */
+    .pressure-indicator{
+      height:34px;border-radius:10px;position:relative;overflow:visible;
+      background:linear-gradient(to right,var(--success),var(--warn) 50%,var(--danger));
+      margin:18px 0 8px;
+    }
+    .pressure-marker{
+      position:absolute;top:-7px;width:4px;height:48px;background:var(--text);border-radius:3px;
+      box-shadow:0 0 10px rgba(255,255,255,.6);transition:left .35s ease;transform:translateX(-2px)
+    }
+    .pressure-labels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+
+    /* ---------- Timeline ---------- */
+    .timeline-display{
+      text-align:center;font-size:clamp(34px,9vw,52px);font-weight:800;margin:18px 0;
+      color:var(--accent);text-shadow:0 0 24px rgba(125,196,255,.4);letter-spacing:-.02em
+    }
+    .milestone{
+      background:linear-gradient(135deg,var(--ms1),var(--ms2));
+      border:1px solid var(--accent);border-radius:var(--radius-sm);padding:13px 16px;margin:10px 0;
+      animation:pulse 2s infinite;
+    }
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(125,196,255,.35)}50%{box-shadow:0 0 22px rgba(125,196,255,.65)}}
+    .animation-controls{display:flex;gap:10px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+    .speed-control{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--btn);border-radius:var(--radius-sm);border:1px solid var(--border)}
+    .speed-control label{margin:0;white-space:nowrap}
+    .speed-control select{width:auto;padding:6px 10px}
+
+    /* ---------- Dashboard gauge ---------- */
+    .gauge-container{position:relative;width:clamp(200px,68vw,250px);height:auto;margin:18px auto 6px}
+    .gauge-svg{width:100%;height:auto;display:block}
+    .gauge-bg{fill:none;stroke:var(--border);stroke-width:18}
+    .gauge-fill{fill:none;stroke-width:18;transition:stroke-dashoffset .6s,stroke .4s;stroke-linecap:round}
+    .gauge-text{font-size:34px;font-weight:800;fill:var(--text);font-family:"Inter",sans-serif}
+    .gauge-label{font-size:11px;fill:var(--muted);font-family:"Inter","Noto Sans TC",sans-serif}
+
+    .health-metric{
+      background:linear-gradient(160deg,var(--box1),var(--box2));
+      border-left:3px solid var(--accent);border-radius:10px;padding:16px;margin:12px 0
+    }
+    .metric-title{font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+    .metric-title > span:last-child{font-variant-numeric:tabular-nums;color:var(--text)}
+    .metric-bar{height:22px;background:var(--field);border-radius:8px;overflow:hidden;position:relative}
+    .metric-fill{height:100%;transition:width .6s,background .4s;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--on-fill);min-width:0}
+    .metric-info{font-size:13px;color:var(--muted);margin-top:9px}
+
+    .conclusion-card{background:linear-gradient(135deg,var(--ms1),var(--ms2));border:1px solid #2f6ea8}
+
+    /* ---------- Info details (金融知識說明) ---------- */
+    .info-details{display:inline-block;font-weight:400}
+    .info-details summary{
+      display:inline-block;cursor:pointer;list-style:none;color:var(--accent);
+      font-size:11.5px;font-weight:600;padding:2px 9px;border:1px solid var(--border);
+      border-radius:999px;background:rgba(125,196,255,.06);
+    }
+    .info-details summary::-webkit-details-marker{display:none}
+    .info-details[open] summary{background:rgba(125,196,255,.16)}
+    .info-body{
+      margin-top:9px;padding:12px 14px;background:var(--field);border:1px solid var(--border-soft);
+      border-radius:var(--radius-sm);color:var(--muted);font-size:13px;line-height:1.85;font-weight:400;
+    }
+
+    /* ---------- LTV quick buttons ---------- */
+    .btn.ltv-quick{flex:0 0 auto;min-width:0;padding:7px 18px;font-size:13px}
+    .btn.ltv-quick.active{background:linear-gradient(135deg,#2f6ea8,#234f7f);border-color:#3a7bc0;color:#fff}
+
+    /* ---------- Grace-period payment jump panel ---------- */
+    .jump-panel{margin-top:10px}
+    .jump-month{font-size:13px;color:var(--muted);margin-bottom:12px}
+    .jump-values{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
+    .jump-side{text-align:center}
+    .jump-tag{font-size:12px;color:var(--muted);margin-bottom:4px}
+    .jump-num{font-size:clamp(20px,5vw,26px);font-weight:800}
+    .jump-num.jump-danger{color:var(--danger)}
+    .jump-arrow{font-size:20px;color:var(--muted)}
+    .jump-diff{text-align:center;margin-top:14px;font-size:14px;color:var(--text)}
+    .jump-diff b{color:var(--danger)}
+    .jump-pct{display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(255,107,107,.15);color:var(--danger);font-weight:700;margin-left:4px}
+
+    /* ---------- Bank-threshold marker on pressure indicator ---------- */
+    .threshold-marker{position:absolute;top:-22px;bottom:-2px;width:0;border-left:2px dashed var(--text)}
+    .threshold-label{position:absolute;top:-20px;left:6px;font-size:10.5px;color:var(--muted);white-space:nowrap}
+
+    .footer{color:var(--muted);margin-top:18px;font-size:12.5px;text-align:center;line-height:1.7}
+
+    /* ---------- Accessibility / motion ---------- */
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    @media(prefers-reduced-motion:reduce){
+      *{animation:none !important;transition:none !important}
+    }
+    /* ---------- Light theme ---------- */
+    :root[data-theme="light"]{
+      --bg:#f3f6fa;--bg-soft:#fff;--card:#fff;--card-2:#fff;--border:#c9d4e1;--border-soft:#dde5ee;--muted:#52647b;
+      --accent:#1c69ad;--accent2:#3b7611;--text:#152233;--warn:#9a5700;--danger:#c52828;--success:#23803a;--grid:#dde5ee;
+      --grace-color:#d98200;--repay-color:#2f7fc4;--shadow:0 10px 26px -20px rgba(20,40,70,.45);
+      --box1:#f8fafd;--box2:#f1f5fa;--hero1:#fff;--hero2:#f4f8fc;--field:#fff;--label:#2b3d53;
+      --btn:#eef3f9;--btn-h:#e0e9f3;--canvas:#fff;--warn1:#fff4e0;--warn2:#ffefd3;--ok1:#e6f6ea;--ok2:#dcf1e2;
+      --ms1:#e6f0fa;--ms2:#dceaf7;--on-fill:#fff;--compare:#7b8ea6;
+    }
+    .hidden{display:none !important}
+    .topbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+    .topbar .btn{flex:0 0 auto;min-width:0;padding:8px 14px;font-size:13px}
+    .btn.small{flex:0 0 auto;min-width:0;padding:6px 12px;font-size:12.5px}
+    .money{color:var(--accent);font-size:12.5px;margin-top:5px;min-height:1.4em;font-variant-numeric:tabular-nums}
+    .sub-panel{margin-top:14px;padding:14px;border:1px solid var(--border-soft);border-radius:var(--radius-sm);background:var(--box2)}
+    .sub-panel .field-hint:last-child{margin-bottom:0}
+    .error-box{border:1px solid var(--danger);color:var(--danger);border-radius:var(--radius-sm);padding:11px 14px;margin-top:14px;font-weight:600;font-size:14px}
+    .notice{border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:var(--radius-sm);padding:12px 14px;margin-top:14px;font-size:13px;line-height:1.75;color:var(--label)}
+    .notice a{color:var(--accent)}
+    .sticky{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:10px;margin-bottom:20px}
+    .sticky .tabs{margin-bottom:0}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .kpi{min-width:0;padding:4px 6px}
+    .kpi span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap}
+    .kpi b{display:block;font-size:clamp(14px,3.6vw,20px);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+    .table-wrap{overflow:auto;max-height:460px;border:1px solid var(--border-soft);border-radius:var(--radius-sm)}
+    table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+    th,td{padding:9px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border-soft)}
+    th:first-child,td:first-child{text-align:left}
+    thead th{position:sticky;top:0;background:var(--btn);color:var(--label);font-size:12.5px;z-index:1}
+    tr.current td{background:rgba(125,196,255,.13);font-weight:700}
+    tr.grace-row td:first-child{box-shadow:inset 3px 0 0 var(--grace-color)}
+    .heat td{text-align:center;font-weight:700}.heat th{text-align:center}
+    .t-success{color:var(--success)}.t-warn{color:var(--warn)}.t-danger{color:var(--danger)}.t-good{color:var(--accent2)}
+    .h-success{background:rgba(81,207,102,.16)}.h-warn{background:rgba(255,184,77,.18)}.h-danger{background:rgba(255,107,107,.18)}
+    input[type=range]{padding:0;accent-color:var(--accent);background:transparent;border:0}
+    .rec{padding:12px 0;border-bottom:1px solid var(--border-soft)}.rec:last-child{border:0}
+    .rec b{display:block}.rec span{color:var(--muted)}
+    .check-list{list-style:none;margin:10px 0 0;padding:0;font-size:14px;line-height:1.6}
+    .check-list li{padding:5px 0 5px 26px;position:relative}.check-list li::before{position:absolute;left:0;font-weight:800}
+    .check-list .ok::before{content:'✓';color:var(--success)}.check-list .no::before{content:'✕';color:var(--danger)}.check-list .ask::before{content:'？';color:var(--muted)}
+    .ev{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--border-soft)}
+    .ev label{font-size:12px;margin-bottom:3px;color:var(--muted)}.ev input,.ev select{padding:8px 10px;font-size:15px}.ev .btn{align-self:end;height:40px}
+    @media(min-width:860px){.ev{grid-template-columns:1.3fr 1.4fr 1.2fr .8fr .9fr auto}}
+    .chart-off{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;padding:20px}
+    @media print{
+      body{background:#fff}.wrap{padding:0;max-width:none}
+      .topbar,.tabs,.row,.animation-controls,.hero-tags,.no-print,#yearSlider{display:none !important}
+      .sticky{position:static}.card,.stat-box,.comparison-card{box-shadow:none;break-inside:avoid}
+      .table-wrap{max-height:none;overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Hero -->
+  <header class="hero">
+    <div class="eyebrow"><span class="dot"></span>房貸試算工具</div>
+    <h1 class="title">房貸<span class="hl">寬限期</span>完整分析系統</h1>
+    <p class="subtitle">用十種情境看清寬限期的真實代價：先繳利息真的划算嗎？升息來了撐得住嗎？省下的錢拿去投資值得嗎？輸入一次，所有分頁即時更新。</p>
+    <div class="hero-tags">
+      <span>📊 基本對比</span>
+      <span>🔥 升息壓力</span>
+      <span>💰 投資機會</span>
+      <span>🎬 還款歷程</span>
+      <span>🎯 財務健康</span>
+      <span>⚖️ 方案比較</span>
+      <span>🏡 買得起多少</span>
+      <span>🔄 轉貸試算</span>
+      <span>👨‍👩‍👧 家庭現金流</span>
+      <span>🏷️ 賣房試算</span>
+    </div>
+    <div class="topbar">
+      <button type="button" class="btn" id="copyShareLink">🔗 複製分享連結</button>
+      <button type="button" class="btn" id="printBtn">🖨️ 列印／存成 PDF</button>
+      <button type="button" class="btn" id="themeBtn">☀️ 淺色</button>
+      <button type="button" class="btn" id="resetBtn">↺ 還原預設值</button>
+    </div>
+  </header>
+  <!-- 購屋資訊試算 -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">🏠 購屋資訊試算</div>
+      <div class="hint">從房屋總價出發，自動算出貸款金額與需要準備的現金</div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>房屋成交價（元）</label>
+        <input id="housePrice" data-money type="number" value="12000000" min="0" step="100000">
+      </div>
+      <div class="field">
+        <label>銀行鑑價（元）</label>
+        <input id="bankAppraisal" data-money type="number" value="11800000" min="0" step="100000">
+        <div class="field-hint">銀行鑑價可能低於成交價，貸款金額以較低者計算</div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:4px">
+      <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        預估貸款成數（%）
+        <details class="info-details">
+          <summary>？LTV 是什麼</summary>
+          <div class="info-body">
+            <b>LTV（貸款成數）</b> = 貸款金額 ÷ （鑑價金額與買賣合約價孰低）。<br>
+            常見成數：<b>70% ／ 80% ／ 85% ／ 90%</b>，依身分、地區、屋齡與銀行政策而定。<br>
+            提醒：銀行鑑價常低於實際成交價，實際可貸金額可能比預期少。
+          </div>
+        </details>
+      </label>
+      <input id="ltvPercent" type="number" value="80" min="0" max="100" step="1">
+      <div class="row" style="margin-top:8px;gap:6px">
+        <button type="button" class="btn ltv-quick" data-ltv="70">70%</button>
+        <button type="button" class="btn ltv-quick active" data-ltv="80">80%</button>
+        <button type="button" class="btn ltv-quick" data-ltv="85">85%</button>
+        <button type="button" class="btn ltv-quick" data-ltv="90">90%</button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:14px">
+      <div class="field">
+        <label>契稅（元）</label>
+        <input id="taxFee" data-money type="number" value="40000" min="0" step="1000">
+      </div>
+      <div class="field">
+        <label>代書、規費與保險（元）</label>
+        <input id="legalFee" data-money type="number" value="0" min="0" step="1000">
+        <div class="field-hint">代書、登記規費、印花稅、火險地震險、銀行開辦費</div>
+      </div>
+      <div class="field">
+        <label>仲介費（元）</label>
+        <input id="agentFee" data-money type="number" value="0" min="0" step="1000">
+      </div>
+      <div class="field">
+        <label>裝潢預算（元）</label>
+        <input id="renovationBudget" data-money type="number" value="300000" min="0" step="10000">
+      </div>
+      <div class="field">
+        <label>搬家成本（元）</label>
+        <input id="movingCost" data-money type="number" value="30000" min="0" step="1000">
+      </div>
+    </div>
+
+    <div class="stats" style="margin-top:18px">
+      <div class="stat-box">
+        <div class="stat-label">自動算出貸款金額</div>
+        <div class="stat-value num" id="calcLoanAmount">-</div>
+        <div class="stat-sub" id="calcLTV">-</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">自備款</div>
+        <div class="stat-value num" id="calcDownPayment">-</div>
+        <div class="stat-sub">成交價 − 貸款金額</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">總共需要準備現金</div>
+        <div class="stat-value num" id="calcTotalCash">-</div>
+        <div class="stat-sub">自備款＋稅費＋仲介費＋裝潢＋搬家</div>
+      </div>
+    </div>
+    <div class="field-hint" style="margin-top:10px">✓ 修改成交價、鑑價或成數，會即時更新下方「貸款金額」</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">基本參數設定</div>
+      <div class="hint">這組數字會套用到下方所有分頁，並自動存在這台裝置</div>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label>貸款金額（元）</label>
+        <input id="loan" data-money type="number" value="9440000" min="100000" step="100000">
+        <button type="button" class="btn small hidden" id="loanReset" style="margin-top:6px">改回試算金額</button>
+      </div>
+      <div class="field"><label>年利率（%）</label><input id="rate" type="number" value="2" min="0" max="15" step="0.001"></div>
+      <div class="field"><label>總年限（年）</label><input id="years" type="number" value="30" min="1" max="40" step="1"></div>
+      <div class="field"><label>寬限期（年）</label><input id="grace" type="number" value="5" min="0" max="10" step="1"></div>
+      <div class="field"><label>月收入（元）</label><input id="income" data-money type="number" value="150000" min="0" step="5000"></div>
+      <div class="field">
+        <label>其他貸款月付（元）</label><input id="otherDebt" data-money type="number" value="0" min="0" step="1000">
+        <div class="field-hint">車貸、信貸、學貸等，會計入負債比</div>
+      </div>
+      <div class="field">
+        <label>還款方式</label>
+        <select id="method"><option value="annuity">本息平均攤還</option><option value="principal">本金平均攤還</option></select>
+        <div class="field-hint">本金平均：前期較重、總利息較少</div>
+      </div>
+      <div class="field">
+        <label>申貸人年齡（歲，選填）</label><input id="age" type="number" value="" min="18" max="100" step="1" placeholder="例如 35">
+        <div class="field-hint">用來檢查貸款年限與退休時的餘額</div>
+      </div>
+    </div>
+    <label class="checkbox-label" style="margin-top:12px"><input type="checkbox" id="enableStages"><span>啟用分段利率（前低後高的優惠房貸）</span></label>
+    <div id="stageSection" class="sub-panel hidden">
+      <div class="grid-4">
+        <div class="field"><label>第二段：第幾年起</label><input id="stage2From" type="number" value="4" min="2" max="40" step="1"></div>
+        <div class="field"><label>第二段利率（%）</label><input id="stage2Rate" type="number" value="2.3" min="0" max="15" step="0.001"></div>
+        <div class="field"><label>第三段：第幾年起</label><input id="stage3From" type="number" value="" min="2" max="40" step="1" placeholder="沒有可留空"></div>
+        <div class="field"><label>第三段利率（%）</label><input id="stage3Rate" type="number" value="" min="0" max="15" step="0.001" placeholder="沒有可留空"></div>
+        <div class="field"><label>第四段：第幾年起</label><input id="stage4From" type="number" value="" min="2" max="40" step="1" placeholder="沒有可留空"></div>
+        <div class="field"><label>第四段利率（%）</label><input id="stage4Rate" type="number" value="" min="0" max="15" step="0.001" placeholder="沒有可留空"></div>
+        <div class="field"><label>第五段：第幾年起</label><input id="stage5From" type="number" value="" min="2" max="40" step="1" placeholder="沒有可留空"></div>
+        <div class="field"><label>第五段利率（%）</label><input id="stage5Rate" type="number" value="" min="0" max="15" step="0.001" placeholder="沒有可留空"></div>
+      </div>
+      <div class="field-hint">上方「年利率」是第一段。利率變動時，月繳會依剩餘本金和剩餘年限重算。</div>
+    </div>
+    <details class="notice">
+      <summary style="cursor:pointer;font-weight:700">誰能申請寬限期？（規定查詢日：2026/12/25）</summary>
+      <div style="margin-top:8px">
+        • <b>名下已有房屋</b>：第一戶購屋貸款不得有寬限期。<br>
+        • <b>第二戶購屋貸款</b>：2026/12/18 起取消統一成數上限，但仍不得有寬限期。<br>
+        • <b>青安 3.0</b>（2026/8/1–2029/7/31）：最長 40 年、寬限期最長 5 年，另有年齡、所得與房價門檻；利率會分段調升，可用下方的「青安 3.0 資格檢查」一鍵套用。<br>
+        • 換屋族等例外情形，以及實際成數與寬限期，請以央行公告和承辦銀行核定為準。
+      </div>
+    </details>
+    <div id="ageBox" class="notice hidden" role="status">
+      <div id="ageText"></div>
+      <button type="button" class="btn small hidden" id="ageFix" style="margin-top:8px"></button>
+    </div>
+    <div id="errorBox" class="error-box hidden" role="alert"></div>
+  </div>
+
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">🏦 青安 3.0 資格檢查</div><div class="hint">購屋總價、鑑價與貸款金額沿用上方設定</div></div>
+    <div class="grid-3">
+      <div class="field"><label>申貸人年齡（歲）</label><input data-sync="age" type="number" min="18" max="100" step="1" placeholder="例如 35"></div>
+      <div class="field"><label>本人年所得（元）</label><input id="annualIncome" data-money type="number" value="" min="0" step="10000" placeholder="例如 1200000"></div>
+      <div class="field"><label>房屋所在地</label><select id="region"><option value="">請選擇</option><option value="tp">臺北市</option><option value="nt">新北市、新竹縣市</option><option value="ot">其他縣市</option></select></div>
+      <div class="field"><label>家庭狀況</label><select id="family"><option value="normal">一般</option><option value="wed">2 年內完成結婚登記</option><option value="child">育有未成年子女</option></select></div>
+      <div class="field"><label>本人、配偶、未成年子女名下</label><select id="ownHome"><option value="">請選擇</option><option value="no">都沒有自有住宅</option><option value="yes">已有自有住宅</option></select></div>
+      <div class="field"><label>以前用過青安貸款嗎</label><select id="usedQa"><option value="">請選擇</option><option value="no">沒有</option><option value="yes">有</option></select></div>
+    </div>
+    <div class="sub-panel">
+      <div id="qaVerdict" style="font-weight:700;font-size:16px" role="status"></div>
+      <ul id="qaList" class="check-list"></ul>
+      <div class="row no-print" style="margin-top:12px">
+        <button type="button" class="btn accent" id="qaApply">套用青安 3.0 條件</button>
+        <button type="button" class="btn hidden" id="qaUndo">還原套用前的條件</button>
+      </div>
+      <div id="qaMsg" class="field-hint" role="status"></div>
+      <div class="field-hint">利率是 2026/12/23 調升後的一段式機動利率：前 3 年 1.9%，第 4 到 6 年 2.025%、2.15%、2.275%，第 7 年起 2.4%。之後會隨郵局利率變動。</div>
+    </div>
+  </div>
+
+
+  <div class="sticky">
+    <div class="kpis" id="kpis" aria-live="polite">
+      <div class="kpi"><span id="kpi1L">寬限期月繳</span><b id="kpi1">-</b></div>
+      <div class="kpi"><span>最高月繳</span><b id="kpi2">-</b></div>
+      <div class="kpi"><span>最高負債比</span><b id="kpi3">-</b></div>
+      <div class="kpi"><span>總利息</span><b id="kpi4">-</b></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="分析分頁">
+      <button type="button" class="tab" role="tab" id="t-basic" aria-controls="tab-basic" data-tab="basic">📊 基本模擬</button>
+      <button type="button" class="tab" role="tab" id="t-pressure" aria-controls="tab-pressure" data-tab="pressure">🔥 升息壓力</button>
+      <button type="button" class="tab" role="tab" id="t-investment" aria-controls="tab-investment" data-tab="investment">💰 投資機會</button>
+      <button type="button" class="tab" role="tab" id="t-compare" aria-controls="tab-compare" data-tab="compare">⚖️ 方案比較</button>
+      <button type="button" class="tab" role="tab" id="t-afford" aria-controls="tab-afford" data-tab="afford">🏡 買得起多少</button>
+      <button type="button" class="tab" role="tab" id="t-refi" aria-controls="tab-refi" data-tab="refi">🔄 轉貸試算</button>
+      <button type="button" class="tab" role="tab" id="t-cash" aria-controls="tab-cash" data-tab="cash">👨‍👩‍👧 家庭現金流</button>
+      <button type="button" class="tab" role="tab" id="t-sell" aria-controls="tab-sell" data-tab="sell">🏷️ 賣房試算</button>
+      <button type="button" class="tab" role="tab" id="t-timeline" aria-controls="tab-timeline" data-tab="timeline">🎬 時間軸</button>
+      <button type="button" class="tab" role="tab" id="t-dashboard" aria-controls="tab-dashboard" data-tab="dashboard">🎯 財務健康</button>
+    </div>
+  </div>
+
+
+  <div id="tab-basic" class="tab-content" role="tabpanel" aria-labelledby="t-basic">
+    <div class="card">
+      <label class="checkbox-label"><input type="checkbox" id="showComparison"><span>圖表顯示「無寬限期」對比</span></label>
+      <label class="checkbox-label"><input type="checkbox" id="enableExtraPay"><span>啟用提前還款模擬</span></label>
+      <div id="extraPaySection" class="sub-panel hidden">
+        <div class="grid-3">
+          <div class="field"><label>每年額外還款（元）</label><input id="extraPay" data-money type="number" value="100000" min="0" step="10000"></div>
+          <div class="field"><label>從第幾年開始還</label><input id="extraStartYear" type="number" value="6" min="1" step="1"></div>
+          <div class="field"><label>還款後的處理方式</label>
+            <select id="extraMode"><option value="shorten">月繳不變，縮短年限</option><option value="reduce">年限不變，降低月繳</option></select></div>
+          <div class="field"><label>單筆大額還款（元）</label><input id="lumpPay" data-money type="number" value="0" min="0" step="100000"></div>
+          <div class="field"><label>單筆還款在第幾年</label><input id="lumpYear" type="number" value="10" min="1" step="1"></div>
+        </div>
+        <div class="field-hint">額外還款以每年年底計算，會套用到「基本模擬」「時間軸」和存入的方案。多數房貸有綁約期，提前還款前請先確認違約金。</div>
+        <div id="extraResult" class="success-box"></div>
+      </div>
+    </div>
+    <div id="statsCard" class="card">
+      <div class="card-head"><div class="card-title">關鍵數據對比</div></div>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-label">寬限期月繳</div><div class="stat-value num" id="gracePayment">-</div><div class="stat-sub" id="graceSub">只繳利息</div></div>
+        <div class="stat-box"><div class="stat-label">攤還期第一個月</div><div class="stat-value num" id="repayPayment">-</div><div class="stat-sub" id="increasePercent">-</div></div>
+        <div class="stat-box"><div class="stat-label">總利息支出</div><div class="stat-value num" id="totalInterest">-</div><div class="stat-sub" id="interestDiff">-</div></div>
+      </div>
+      <div id="warningBox" class="warning-box">
+        <div class="warning-text">
+          <span class="warning-icon">⚠️</span>
+          <span>寬限期結束後，月繳會跳升</span>
+        </div>
+        <div class="jump-panel">
+          <div class="jump-month">第 <b id="jumpMonth">-</b> 個月開始</div>
+          <div class="jump-values">
+            <div class="jump-side">
+              <div class="jump-tag">寬限期最後月繳</div>
+              <div class="jump-num num" id="jumpFrom">-</div>
+            </div>
+            <div class="jump-arrow">→</div>
+            <div class="jump-side">
+              <div class="jump-tag">跳升後月繳</div>
+              <div class="jump-num num jump-danger" id="jumpTo">-</div>
+            </div>
+          </div>
+          <div class="jump-diff">
+            增加 <b class="num" id="jumpDiff">-</b> 元<span class="jump-pct num" id="jumpPercent">-</span>
+          </div>
+        </div>
+        <div class="health-metric" id="burdenCheck" style="margin-top:16px;display:none">
+          <div class="metric-title"><span>最高月繳時的負債比</span><span class="num" id="burdenRatio">-</span></div>
+          <div class="metric-bar"><div class="metric-fill" id="burdenBar"></div></div>
+          <div class="metric-info" id="burdenText">-</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">每月繳款長條圖</div><button type="button" class="btn small no-print" data-dl="barChart" data-name="每月繳款對比">下載圖片</button></div>
+      <div class="chart-container"><canvas id="barChart"></canvas></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-color" style="background:var(--grace-color)"></div><span>寬限期（只繳利息）</span></div>
+        <div class="legend-item"><div class="legend-color" style="background:var(--repay-color)"></div><span>攤還期</span></div>
+        <div class="legend-item" id="noGraceLegend"><div class="legend-color" style="background:var(--compare)"></div><span>無寬限期（對比）</span></div>
+      </div>
+      <div class="field-hint">每年平均月繳，不含額外還款。</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">剩餘本金折線圖</div><button type="button" class="btn small no-print" data-dl="lineChart" data-name="剩餘本金">下載圖片</button></div>
+      <div class="chart-container"><canvas id="lineChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">還款明細表</div>
+        <div class="row no-print">
+          <select id="scheduleView" aria-label="明細單位" style="width:auto;padding:6px 10px;font-size:14px"><option value="year">每年</option><option value="month">每月</option></select>
+          <button type="button" class="btn small" id="exportCsv">匯出 CSV</button>
+        </div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="還款明細表"><table id="scheduleTable"></table></div>
+    </div>
+  </div>
+
+  <div id="tab-pressure" class="tab-content" role="tabpanel" aria-labelledby="t-pressure">
+    <div class="card">
+      <div class="card-head"><div class="card-title">升息情境設定</div></div>
+      <div class="grid-3">
+        <div class="field">
+          <label>情境 1：輕度升息（%）</label>
+          <input id="rate1" type="number" value="0.5" min="0" max="5" step="0.25">
+        </div>
+        <div class="field">
+          <label>情境 2：中度升息（%）</label>
+          <input id="rate2" type="number" value="1" min="0" max="5" step="0.25">
+        </div>
+        <div class="field">
+          <label>情境 3：重度升息（%）</label>
+          <input id="rate3" type="number" value="2" min="0" max="5" step="0.25">
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:14px">
+        <div class="field"><label>從第幾年開始升息</label><input id="riseYear" type="number" value="1" min="1" max="40" step="1"></div>
+        <div class="field"><label>月收入（元）</label><input data-sync="income" type="number" min="0" step="5000"><div class="field-hint">與上方基本參數同步</div></div>
+      </div>
+    </div>
+
+    <div id="pressureResults">
+      <div class="card">
+        <div class="card-head"><div class="card-title">升息壓力分析</div></div>
+        <div class="comparison-card">
+          <div style="color:var(--muted);margin-bottom:10px">目前利率 <span id="currentRate"></span></div>
+          <div class="split">
+            <div>
+              <div style="font-size:13px;color:var(--muted)">最高月繳</div>
+              <div class="big-number num" id="currentPayment"></div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:13px;color:var(--muted)">負債比</div>
+              <div class="big-number num" id="currentRatio"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vs-divider">升息後</div>
+        <div id="scenarios"></div>
+
+        <div style="margin-top:22px">
+          <div class="card-title" style="margin-bottom:12px">財務壓力指標</div>
+          <div class="pressure-indicator">
+            <div class="pressure-marker" id="pressureMarker"></div>
+            <div class="threshold-marker" style="left:40%"><span class="threshold-label">建議 40% 以內</span></div>
+          </div>
+          <div class="pressure-labels">
+            <span>安全 (&lt;30%)</span>
+            <span>警戒 (30–50%)</span>
+            <span>危險 (&gt;50%)</span>
+          </div>
+        </div>
+
+        <div id="pressureWarning" class="warning-box">
+          <div class="warning-text"><span class="warning-icon">⚠️</span><span id="pressureWarningText"></span></div>
+        </div>
+        <div id="pressureSuccess" class="success-box" style="display:none">
+          <div class="success-text"><span style="margin-right:8px">✓</span><span id="pressureSuccessText"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">升息情境最高月繳對比</div><button type="button" class="btn small no-print" data-dl="pressureChart" data-name="升息情境對比">下載圖片</button></div>
+        <div class="chart-container"><canvas id="pressureChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">升息又減薪？雙重壓力表</div><div class="hint">數字是最高月繳時的負債比</div></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="雙重壓力表"><table class="heat" id="heatTable"></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">🎲 隨機模擬：撐不住月繳的機率</div><div class="hint">同時變動利率、收入、失業與投資報酬</div></div>
+      <div class="grid">
+        <div class="field"><label>模擬幾年</label><input id="mcYears" value="10" type="number" min="1" max="40" step="1"></div>
+        <div class="field"><label>利率每年波動（百分點）</label><input id="mcRateVol" value="0.25" type="number" min="0" max="3" step="0.05"></div>
+        <div class="field"><label>利率每年平均變動（百分點）</label><input id="mcRateDrift" value="0" type="number" min="-1" max="1" step="0.05"></div>
+        <div class="field"><label>薪資每年成長（%）</label><input data-sync="cfIncG" type="number" min="-10" max="20" step="0.1"></div>
+        <div class="field"><label>薪資成長波動（%）</label><input id="mcIncVol" value="3" type="number" min="0" max="30" step="0.5"></div>
+        <div class="field"><label>物價每年上漲（%）</label><input data-sync="cfInfl" type="number" min="-5" max="20" step="0.1"></div>
+        <div class="field"><label>每年失業機率（%）</label><input id="mcLoss" value="3" type="number" min="0" max="100" step="0.5"></div>
+        <div class="field"><label>失業持續幾個月</label><input id="mcLossM" value="6" type="number" min="0" max="36" step="1"><div class="field-hint">這段期間以沒有收入計算</div></div>
+        <div class="field"><label>每月結餘存下多少（%）</label><input id="mcSave" value="50" type="number" min="0" max="100" step="5"></div>
+        <div class="field"><label>投資報酬波動（%）</label><input id="mcRetVol" value="15" type="number" min="0" max="60" step="1"></div>
+        <div class="field"><label>模擬次數</label><select id="mcPaths"><option value="1000">1,000 次</option><option value="2000" selected>2,000 次</option><option value="5000">5,000 次</option></select></div>
+      </div>
+      <input type="hidden" id="mcSeed" value="1">
+      <div class="row no-print" style="margin-top:12px"><button type="button" class="btn small" id="mcAgain">換一組亂數再算</button></div>
+      <div id="mcEmpty" class="notice hidden">請先填入月收入，才能模擬。</div>
+      <div id="mcResults">
+        <div class="stats" style="margin-top:16px"><div class="stat-box"><div class="stat-label">現金用完、付不出月繳</div><div class="stat-value num" id="mcFail">-</div><div class="stat-sub" id="mcFailSub">-</div></div><div class="stat-box"><div class="stat-label">負債比曾超過 50%</div><div class="stat-value num" id="mcRatio">-</div><div class="stat-sub" id="mcRatioSub">-</div></div><div class="stat-box"><div class="stat-label">閒錢投資輸給提前還款</div><div class="stat-value num" id="mcLose">-</div><div class="stat-sub" id="mcLoseSub">-</div></div></div>
+        <div class="notice" id="mcText" role="status"></div>
+      </div>
+    </div>
+    <div id="mcCharts">
+    <div class="card"><div class="card-head"><div class="card-title">付不出月繳的累積機率</div><button type="button" class="btn small no-print" data-dl="mcFailChart" data-name="付不出月繳的累積機率">下載圖片</button></div><div class="chart-container"><canvas id="mcFailChart"></canvas></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">未來月繳的可能範圍</div><button type="button" class="btn small no-print" data-dl="mcPayChart" data-name="未來月繳的可能範圍">下載圖片</button></div><div class="chart-container"><canvas id="mcPayChart"></canvas></div><div class="field-hint">10% 的情況低於下緣，10% 的情況高於上緣。</div></div>
+    <div class="field-hint">機率完全取決於上面的假設，不是預測。預設值只是起點，請依自己的工作和收入調整。</div>
+    </div>
+  </div>
+
+
+  <div id="tab-investment" class="tab-content" role="tabpanel" aria-labelledby="t-investment">
+    <div class="card">
+      <div class="card-head"><div class="card-title">投資情境設定</div></div>
+      <div class="grid-2">
+        <div class="field"><label>預期年化報酬率（%）</label><input id="returnRate" type="number" value="5" min="-20" max="30" step="0.5"><div class="field-hint">投資報酬不保證，也可以輸入負數看虧損時的結果</div></div>
+        <div class="field"><label>每年費用與稅（%）</label><input id="investFee" type="number" value="0.5" min="0" max="10" step="0.1"><div class="field-hint">基金管理費、手續費、股利稅等，會從報酬率扣除</div></div>
+      </div>
+    </div>
+    <div id="investEmpty" class="card">目前寬限期是 0 年，沒有省下的月繳可以投資。把上方「寬限期」改成 1 年以上，就會顯示分析。</div>
+    <div id="investmentResults">
+      <div class="card conclusion-card">
+        <div class="card-title" style="font-size:17px;margin-bottom:12px">📌 結論</div>
+        <div id="conclusionText" style="line-height:1.85"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">寬限期結束那天，兩種選擇差多少</div></div>
+        <div class="stats">
+          <div class="stat-box"><div class="stat-label">省下月繳的投資成果</div><div class="stat-value num t-good" id="investTotal">-</div><div class="stat-sub" id="investSub">-</div></div>
+          <div class="stat-box"><div class="stat-label">比不寬限多欠的本金</div><div class="stat-value num t-danger" id="extraDebt">-</div><div class="stat-sub">不選寬限期，這筆已經還掉</div></div>
+          <div class="stat-box"><div class="stat-label">淨差額</div><div class="stat-value num" id="netSnap">-</div><div class="stat-sub">投資成果 − 多欠的本金</div></div>
+        </div>
+        <div class="notice" id="breakEvenPoint"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">投資成果 vs 多欠的本金</div><button type="button" class="btn small no-print" data-dl="investmentChart" data-name="投資機會成本">下載圖片</button></div>
+        <div class="chart-container"><canvas id="investmentChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">報酬率不如預期會怎樣</div></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="報酬率敏感度"><table id="returnTable"></table></div>
+        <div class="field-hint">「貸款期滿」假設投資持續到最後，寬限期後多出的月繳由投資帳戶支付。兩種方案每月總支出相同，才能公平比較。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">⚔️ 閒錢怎麼用：提前還款 vs 投資</div><div class="hint">報酬率與費用沿用本頁最上方設定</div></div>
+      <div class="grid-2">
+        <div class="field"><label>每月閒錢（元）</label><input id="pvMonthly" value="10000" data-money type="number" min="0" step="1000"></div>
+        <div class="field"><label>現在有一筆閒錢（元）</label><input id="pvLump" value="0" data-money type="number" min="0" step="100000"></div>
+      </div>
+      <div id="pvNone" class="notice">填入每月閒錢或一筆閒錢，就會開始比較。</div>
+      <div id="pvResults">
+        <div class="notice" id="pvText" style="font-size:15px" role="status"></div>
+        <div class="stats" style="margin-top:14px"><div class="stat-box"><div class="stat-label">全部還本金：期滿資產</div><div class="stat-value num" id="pvA">-</div><div class="stat-sub" id="pvASub">-</div></div><div class="stat-box"><div class="stat-label">全部投資：期滿資產</div><div class="stat-value num" id="pvB">-</div><div class="stat-sub" id="pvBSub">-</div></div><div class="stat-box"><div class="stat-label">投資要贏的年報酬</div><div class="stat-value num" id="pvBe">-</div><div class="stat-sub" id="pvBeSub">-</div></div></div>
+        <div class="field-hint">兩種做法每月總支出相同。提前還清後，原本的月繳和閒錢會改拿去投資。提前還款沒有計入違約金，請先確認綁約期。</div>
+      </div>
+    </div>
+    <div id="pvChartCard">
+    <div class="card"><div class="card-head"><div class="card-title">投資比提前還款多出的金額</div><button type="button" class="btn small no-print" data-dl="duelChart" data-name="投資比提前還款多出的金額">下載圖片</button></div><div class="chart-container"><canvas id="duelChart"></canvas></div><div class="field-hint">高於 0 代表投資領先，低於 0 代表提前還款領先。已計入剩餘房貸的差別。</div></div>
+    </div>
+  </div>
+
+
+  <div id="tab-compare" class="tab-content" role="tabpanel" aria-labelledby="t-compare">
+    <div class="card">
+      <div class="card-head"><div class="card-title">寬限期選幾年？一次比較</div><div class="hint">其他條件不變，只改寬限期</div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="寬限期比較"><table id="graceTable"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">我的方案</div><div class="hint">例如 A 銀行、B 銀行，最多 8 個</div></div>
+      <div class="row no-print">
+        <input id="planName" type="text" maxlength="20" placeholder="方案名稱，例如：A 銀行" aria-label="方案名稱" style="flex:1 1 200px;width:auto">
+        <button type="button" class="btn small" id="savePlan" style="padding:12px 18px">存入目前條件</button>
+      </div>
+      <div id="planMsg" class="field-hint" role="status"></div>
+      <div class="table-wrap" style="margin-top:12px" tabindex="0" role="region" aria-label="我的方案"><table id="planTable"></table></div>
+    </div>
+  </div>
+
+
+  <div id="tab-afford" class="tab-content" role="tabpanel" aria-labelledby="t-afford">
+    <div class="card">
+      <div class="card-head"><div class="card-title">從收入和存款反推房價</div><div class="hint">利率、年限、寬限期、成數與稅費沿用上方設定</div></div>
+      <div class="grid-3">
+        <div class="field"><label>月收入（元）</label><input data-sync="income" type="number" min="0" step="5000"></div>
+        <div class="field"><label>現有存款（元）</label><input id="savings" data-money type="number" value="" min="0" step="100000" placeholder="請輸入可動用現金"></div>
+        <div class="field"><label>每月生活支出（元）</label><input data-sync="otherExpense" type="number" min="0" step="1000"></div>
+        <div class="field"><label>負債比上限（%）</label><input id="targetRatio" type="number" value="40" min="10" max="80" step="1"></div>
+        <div class="field"><label>買房後保留備用金（月）</label><input id="reserveMonths" type="number" value="6" min="0" max="24" step="1"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat-box"><div class="stat-label">建議房價上限</div><div class="stat-value num" id="affPrice">-</div><div class="stat-sub" id="affWhy">-</div></div>
+        <div class="stat-box"><div class="stat-label">對應貸款金額</div><div class="stat-value num" id="affLoan">-</div><div class="stat-sub" id="affPay">-</div></div>
+        <div class="stat-box"><div class="stat-label">需要準備現金</div><div class="stat-value num" id="affCash">-</div><div class="stat-sub" id="affLeft">-</div></div>
+      </div>
+      <div class="row" style="margin-top:16px"><button type="button" class="btn accent" id="applyAfford">用這個房價試算</button></div>
+      <div class="field-hint">假設銀行鑑價等於成交價，月繳以整段貸款期間的最高月繳計算。</div>
+    </div>
+  </div>
+
+
+  <div id="tab-refi" class="tab-content" role="tabpanel" aria-labelledby="t-refi">
+    <div class="card">
+      <div class="card-head"><div class="card-title">目前的房貸</div><div class="hint">這個分頁獨立計算，請填你現在的房貸</div></div>
+      <div class="grid">
+        <div class="field"><label>剩餘本金（元）</label><input id="rfBal" data-money type="number" value="8000000" min="0" step="100000"></div>
+        <div class="field"><label>剩餘期數（月）</label><input id="rfLeft" type="number" value="300" min="1" max="480" step="1"><div class="field-hint"><span id="rfLeftText"></span></div></div>
+        <div class="field"><label>目前利率（%）</label><input id="rfOld" type="number" value="2.6" min="0" max="15" step="0.01"></div>
+        <div class="field"><label>剩餘寬限期（月）</label><input id="rfOldGrace" type="number" value="0" min="0" max="120" step="1"><div class="field-hint">已經在還本金就填 0</div></div>
+      </div>
+      <div class="row no-print" style="margin-top:14px">
+        <span class="hint">或從上方房貸帶入，已繳</span>
+        <input id="rfPaid" type="number" value="4" min="0" max="39" step="1" aria-label="已繳年數" style="width:84px;padding:7px 10px">
+        <span class="hint">年</span><button type="button" class="btn small" id="rfImport">帶入</button>
+        <span id="rfMsg" class="field-hint" role="status" style="margin:0"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">新貸款條件</div></div>
+      <div class="grid">
+        <div class="field"><label>新利率（%）</label><input id="rfNew" type="number" value="2.3" min="0" max="15" step="0.01"></div>
+        <div class="field"><label>新貸款年限（年）</label><input id="rfYears" type="number" value="25" min="1" max="40" step="1"></div>
+        <div class="field"><label>新寬限期（年）</label><input id="rfGrace" type="number" value="0" min="0" max="10" step="1"><div class="field-hint">能否重新申請由銀行核定</div></div>
+        <div class="field"><label>增貸金額（元）</label><input id="rfTop" data-money type="number" value="0" min="0" step="100000"><div class="field-hint">只轉貸不增貸就填 0</div></div>
+        <div class="field"><label>前段優惠幾個月</label><input id="rfPromoM" type="number" value="0" min="0" max="60" step="1"><div class="field-hint">沒有優惠期就填 0</div></div>
+        <div class="field"><label>前段優惠利率（%）</label><input id="rfPromoR" type="number" value="" min="0" max="15" step="0.01" placeholder="沒有可留空"></div>
+        <div class="field"><label>預計再持有幾年</label><input id="rfHold" type="number" value="5" min="1" max="40" step="1"><div class="field-hint">賣房或再次轉貸前的年數</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">轉貸成本</div><div class="hint">預設值只是估計，請換成銀行報價</div></div>
+      <div class="grid-3">
+        <div class="field"><label>提前清償違約金（%）</label><input id="rfPenalty" type="number" value="0" min="0" max="5" step="0.1"><div class="field-hint">以剩餘本金計算，過了綁約期通常是 0</div></div>
+        <div class="field"><label>開辦費、代書費、塗銷費（元）</label><input id="rfFixed" data-money type="number" value="15000" min="0" step="1000"></div>
+        <div class="field"><label>抵押權設定規費（元）</label><input id="rfReg" type="number" value="" min="0" step="100"><div class="field-hint">留空會用新貸款 1.2 倍的千分之一估算</div></div>
+      </div>
+    </div>
+    <div id="rfError" class="error-box hidden" role="alert" style="margin-bottom:16px"></div>
+    <div id="rfResults">
+      <div class="card conclusion-card"><div class="card-title" style="font-size:17px;margin-bottom:12px">📌 結論</div><div id="rfConclusion" style="line-height:1.85" role="status"></div></div>
+      <div class="card">
+        <div class="stats">
+          <div class="stat-box"><div class="stat-label">多久回本</div><div class="stat-value num" id="rfBack">-</div><div class="stat-sub" id="rfCost">-</div></div>
+          <div class="stat-box"><div class="stat-label">持有期間淨省</div><div class="stat-value num" id="rfNet">-</div><div class="stat-sub" id="rfNetSub">-</div></div>
+          <div class="stat-box"><div class="stat-label">第一個月月繳變化</div><div class="stat-value num" id="rfPay">-</div><div class="stat-sub" id="rfPaySub">-</div></div>
+        </div>
+        <div class="notice hidden" id="rfWarn"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">累積淨省金額</div><button type="button" class="btn small no-print" data-dl="refiChart" data-name="轉貸累積淨省">下載圖片</button></div>
+        <div class="chart-container"><canvas id="refiChart"></canvas></div>
+        <div class="field-hint">累積少付的利息，扣掉轉貸成本。線高過 0 就是回本。增貸部分不計入，才能公平比較。</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">新舊貸款對照</div></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="新舊貸款對照"><table id="rfTable"></table></div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="tab-cash" class="tab-content" role="tabpanel" aria-labelledby="t-cash">
+    <div class="card">
+      <div class="card-head"><div class="card-title">家庭基本收支</div><div class="hint">房貸沿用上方設定</div></div>
+      <div class="grid">
+        <div class="field"><label>月收入（元）</label><input data-sync="income" type="number" min="0" step="5000"></div>
+        <div class="field"><label>每月生活支出（元）</label><input data-sync="otherExpense" type="number" min="0" step="1000"></div>
+        <div class="field"><label>其他貸款月付（元）</label><input data-sync="otherDebt" type="number" min="0" step="1000"></div>
+        <div class="field"><label>其他貸款還剩幾年</label><input id="cfDebtYears" value="5" type="number" min="0" max="40" step="1"></div>
+        <div class="field"><label>買房後手上現金（元）</label><input id="cfStart" value="" data-money type="number" min="0" step="100000"><div class="field-hint"><span id="cfStartHint"></span></div></div>
+        <div class="field"><label>薪資每年成長（%）</label><input id="cfIncG" value="1.5" type="number" min="-10" max="20" step="0.1"></div>
+        <div class="field"><label>物價每年上漲（%）</label><input id="cfInfl" value="2" type="number" min="-5" max="20" step="0.1"></div>
+        <div class="field"><label>看幾年</label><input id="cfYears" value="30" type="number" min="1" max="60" step="1"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">人生事件</div><div class="hint">金額用現在的物價填，會自動計入漲幅</div></div>
+      <div class="row no-print" style="gap:8px">
+        <button type="button" class="btn small" data-ev="baby">👶 生小孩</button><button type="button" class="btn small" data-ev="car">🚗 換車</button>
+        <button type="button" class="btn small" data-ev="single">👤 單薪期間</button><button type="button" class="btn small" data-ev="retire">🏖️ 退休</button>
+        <button type="button" class="btn small" data-ev="fix">🔧 房屋修繕</button><button type="button" class="btn small" data-ev="other">＋ 自訂</button>
+      </div>
+      <input type="hidden" id="cfEvents" value="[]">
+      <div id="evList" style="margin-top:12px"></div>
+      <div id="evMsg" class="field-hint" role="status"></div>
+    </div>
+    <div class="card">
+      <div class="notice" id="cfText" style="margin-top:0;font-size:15px" role="status"></div>
+      <div class="stats" style="margin-top:14px"><div class="stat-box"><div class="stat-label">現金最低點</div><div class="stat-value num" id="cfLow">-</div><div class="stat-sub" id="cfLowSub">-</div></div><div class="stat-box"><div class="stat-label">入不敷出的年份</div><div class="stat-value num" id="cfBad">-</div><div class="stat-sub" id="cfBadSub">-</div></div><div class="stat-box"><div class="stat-label">最後一年現金</div><div class="stat-value num" id="cfEnd">-</div><div class="stat-sub" id="cfEndSub">-</div></div></div>
+    </div>
+    <div class="card"><div class="card-head"><div class="card-title">年底手上現金</div><button type="button" class="btn small no-print" data-dl="cashChart" data-name="年底手上現金">下載圖片</button></div><div class="chart-container"><canvas id="cashChart"></canvas></div></div>
+    <div class="card"><div class="card-head"><div class="card-title">每年收支結餘</div><button type="button" class="btn small no-print" data-dl="flowChart" data-name="每年收支結餘">下載圖片</button></div><div class="chart-container"><canvas id="flowChart"></canvas></div></div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">逐年明細</div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="現金流逐年明細"><table id="cashTable"></table></div>
+      <div class="field-hint">結餘以全部存下計算，沒有計入投資收益、所得稅和獎金。</div>
+    </div>
+  </div>
+
+
+  <div id="tab-sell" class="tab-content" role="tabpanel" aria-labelledby="t-sell">
+    <div class="card">
+      <div class="card-head"><div class="card-title">賣房條件</div><div class="hint">買價、稅費和房貸沿用上方設定</div></div>
+      <div class="grid">
+        <div class="field"><label>持有幾年後賣</label><input id="slYears" value="8" type="number" min="0.5" max="40" step="0.5"></div>
+        <div class="field"><label>房價每年漲跌（%）</label><input id="slGrowth" value="2" type="number" min="-20" max="30" step="0.5"></div>
+        <div class="field"><label>或直接填售價（元）</label><input id="slPrice" value="" data-money type="number" min="0" step="100000" placeholder="留空用漲跌幅估算"></div>
+        <div class="field"><label>賣方仲介費（%）</label><input id="slAgent" value="4" type="number" min="0" max="6" step="0.1"><div class="field-hint">買賣雙方合計上限 6%</div></div>
+        <div class="field"><label>代書、履保、塗銷等（元）</label><input id="slOther" value="20000" data-money type="number" min="0" step="1000"></div>
+        <div class="field"><label>提前清償違約金（%）</label><input id="slPenalty" value="0" type="number" min="0" max="5" step="0.1"></div>
+        <div class="field"><label>有單據的裝潢費（元）</label><input id="slReno" value="0" data-money type="number" min="0" step="10000"><div class="field-hint">能增加房屋價值的才可能列入成本</div></div>
+        <div class="field"><label>土地增值稅（元）</label><input id="slLvt" value="0" data-money type="number" min="0" step="1000"></div>
+        <div class="field"><label>土地漲價總數額（元）</label><input id="slLand" value="0" data-money type="number" min="0" step="1000"><div class="field-hint">可從課稅所得扣除，與上一格一起向地方稅務局查詢</div></div>
+      </div>
+      <label class="checkbox-label" style="margin-top:12px"><input type="checkbox" id="slSelf"><span>符合自住優惠：本人、配偶或未成年子女設籍並居住連續滿 6 年，期間沒有出租或營業，6 年內也沒用過</span></label>
+      <div id="slError" class="error-box hidden" role="alert"></div>
+    </div>
+    <div id="slResults">
+    <div class="card">
+      <div class="stats"><div class="stat-box"><div class="stat-label">實拿現金</div><div class="stat-value num" id="slNet">-</div><div class="stat-sub" id="slNetSub">-</div></div><div class="stat-box"><div class="stat-label">房地合一稅</div><div class="stat-value num" id="slTax">-</div><div class="stat-sub" id="slTaxSub">-</div></div><div class="stat-box"><div class="stat-label">平均每月居住成本</div><div class="stat-value num" id="slLive">-</div><div class="stat-sub" id="slLiveSub">-</div></div></div>
+      <div class="notice" id="slText" role="status"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">錢怎麼分</div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="賣房金額拆解"><table id="slBreak"></table></div>
+    </div>
+    <div class="card"><div class="card-head"><div class="card-title">不同年份賣出的實拿現金</div><button type="button" class="btn small no-print" data-dl="sellChart" data-name="不同年份賣出的實拿現金">下載圖片</button></div><div class="chart-container"><canvas id="sellChart"></canvas></div></div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">幾年後賣最好？</div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="不同年份賣出比較"><table id="slTable"></table></div>
+      <div class="field-hint">適用境內居住的個人，以 2021/7/1 後的房地合一稅規定試算。沒有計入物價指數調整、虧損扣抵與重購退稅。申報前請向國稅局或地政士確認。</div>
+    </div>
+    </div>
+  </div>
+
+  <div id="tab-timeline" class="tab-content" role="tabpanel" aria-labelledby="t-timeline">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span id="timelineTitle">還款歷程動畫</span></div>
+        <div class="hint">看清楚每一年的本金與利息變化及關鍵里程碑</div>
+      </div>
+
+      <div class="animation-controls">
+        <button class="btn accent" id="playAnimation" style="flex:0 0 auto">▶ 播放動畫</button>
+        <button class="btn" id="pauseAnimation" style="flex:0 0 auto" disabled>⏸ 暫停</button>
+        <button class="btn" id="resetAnimation" style="flex:0 0 auto">⟲ 重設</button>
+        <div class="speed-control">
+          <label>速度</label>
+          <select id="animSpeed">
+            <option value="2000">慢速</option>
+            <option value="1000" selected>正常</option>
+            <option value="500">快速</option>
+            <option value="200">極快</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="timeline-display num" id="timelineYear">第 1 年</div>
+      <input type="range" id="yearSlider" min="1" max="30" value="1" step="1" aria-label="拖曳選擇年份" style="margin-bottom:16px">
+
+      <div class="stats" style="margin-bottom:8px">
+        <div class="stat-box">
+          <div class="stat-label">本年繳款</div>
+          <div class="stat-value num" id="yearPayment">-</div>
+          <div class="stat-sub" id="yearBreakdown">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">剩餘本金</div>
+          <div class="stat-value num" id="yearPrincipal">-</div>
+          <div class="stat-sub" id="principalPercent">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">累積利息</div>
+          <div class="stat-value num" id="cumulativeInterest">-</div>
+          <div class="stat-sub" id="interestPercent">-</div>
+        </div>
+      </div>
+
+      <div id="milestoneAlert"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">本金 vs 利息逐年變化</div><button type="button" class="btn small no-print" data-dl="timelineChart" data-name="本金利息逐年變化">下載圖片</button></div>
+      <div class="chart-container"><canvas id="timelineChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title">還款進度折線圖</div><button type="button" class="btn small no-print" data-dl="progressChart" data-name="還款進度">下載圖片</button></div>
+      <div class="chart-container"><canvas id="progressChart"></canvas></div>
+    </div>
+  </div>
+  <div id="tab-dashboard" class="tab-content" role="tabpanel" aria-labelledby="t-dashboard">
+    <div class="card">
+      <div class="card-head"><div class="card-title">個人財務狀況輸入</div></div>
+      <div class="two">
+        <div class="field"><label>月收入（元）</label><input data-sync="income" type="number" min="0" step="5000"></div>
+        <div class="field"><label>每月生活支出（元）</label><input id="otherExpense" data-money type="number" value="30000" min="0" step="1000"><div class="field-hint">生活費、保險、管理費等，不含貸款</div></div>
+        <div class="field"><label>其他貸款月付（元）</label><input data-sync="otherDebt" type="number" min="0" step="1000"></div>
+        <div class="field"><label>現有存款（元）</label><input data-sync="savings" type="number" min="0" step="100000" placeholder="填入後可檢查買房後的備用金"></div>
+      </div>
+    </div>
+
+    <div id="dashboardResults">
+      <div class="card">
+        <div class="card-head" style="justify-content:center"><div class="card-title">🎯 財務健康儀表板</div></div>
+        <div class="gauge-container">
+          <svg class="gauge-svg" viewBox="0 0 200 120">
+            <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100"/>
+            <path id="gaugeFill" class="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+            <text id="gaugeValue" class="gauge-text" x="100" y="88" text-anchor="middle">0%</text>
+            <text class="gauge-label" x="100" y="108" text-anchor="middle">最高負債比</text>
+          </svg>
+        </div>
+        <div style="text-align:center;margin-bottom:8px">
+          <div style="font-size:22px;font-weight:800" id="healthStatus">評估中...</div>
+          <div style="color:var(--muted);margin-top:4px" id="healthDesc">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">詳細財務指標</div></div>
+
+        <div class="health-metric">
+          <div class="metric-title"><span>💰 可支配收入</span><span id="disposableIncome">-</span></div>
+          <div class="metric-bar"><div class="metric-fill" id="disposableBar" style="background:var(--success)"></div></div>
+          <div class="metric-info" id="disposableInfo">-</div>
+        </div>
+
+        <div class="health-metric">
+          <div class="metric-title"><span>🛡️ 緊急備用金</span><span id="emergencyFund">-</span></div>
+          <div class="metric-bar"><div class="metric-fill" id="emergencyBar"></div></div>
+          <div class="metric-info"><span id="emergencyInfo">-</span></div>
+        </div>
+
+        <div class="health-metric">
+          <div class="metric-title"><span>📈 可承受升息幅度</span><span id="maxRateIncrease">-</span></div>
+          <div class="metric-bar"><div class="metric-fill" id="rateIncreaseBar"></div></div>
+          <div class="metric-info" id="rateIncreaseInfo">-</div>
+        </div>
+
+        <div class="health-metric">
+          <div class="metric-title"><span>⚡ 每月可提前還款</span><span id="extraPaySuggestion">-</span></div>
+          <div class="metric-bar"><div class="metric-fill" id="extraPayBar" style="background:var(--accent2)"></div></div>
+          <div class="metric-info" id="extraPayInfo">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">💡 個人化建議</div></div>
+        <div id="recommendations" style="line-height:1.85"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    本工具僅供試算參考，不構成投資或貸款建議；實際條件請以金融機構核定為準。
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : 0; };
+const fmt = n => Math.round(n).toLocaleString('zh-TW');
+const pct = (n, d = 1) => n.toFixed(d) + '%';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+function wan(n) {
+  if (!n) return '';
+  if (Math.abs(n) >= 1e8) return '約 ' + (n / 1e8).toLocaleString('zh-TW', {maximumFractionDigits: 2}) + ' 億';
+  if (Math.abs(n) >= 1e4) return (n / 1e4).toLocaleString('zh-TW', {maximumFractionDigits: 2}) + ' 萬';
+  return fmt(n) + ' 元';
+}
+
+/* ========== 計算核心 ========== */
+function pmt(r, n, pv) {
+  if (n <= 0) return pv;
+  if (Math.abs(r) < 1e-12) return pv / n;
+  const f = Math.pow(1 + r, n);
+  return pv * r * f / (f - 1);
+}
+function monthsToPay(r, pay, pv) {
+  if (r < 1e-12) return Math.ceil(pv / pay - 1e-7);
+  return Math.ceil(-Math.log(1 - pv * r / pay) / Math.log(1 + r) - 1e-7);
+}
+// 逐月試算：支援分段利率、升息、兩種攤還方式與提前還款
+function simulate(p) {
+  const N = p.years * 12, G = Math.min(p.graceYears * 12, N);
+  const stages = p.stages || [], shift = p.shift || 0, shiftFrom = p.shiftFrom || 1;
+  const rateAt = y => {
+    let r = p.annualRate;
+    for (const s of stages) if (y >= s.from) r = s.rate;
+    return r + (y >= shiftFrom ? shift : 0);
+  };
+  const rows = [];
+  let bal = p.loan, end = N, pay = 0, prinPart = 0, lastRate = null, recalc = true, totalInterest = 0;
+  for (let m = 1; m <= N && bal > 0.005; m++) {
+    const y = Math.ceil(m / 12), rate = rateAt(y), r = rate / 1200, interest = bal * r;
+    let principal = 0;
+    if (m > G) {
+      if (recalc || rate !== lastRate) {
+        const left = Math.max(1, end - m + 1);
+        if (p.method === 'principal') prinPart = bal / left; else pay = pmt(r, left, bal);
+        recalc = false;
+      }
+      principal = p.method === 'principal' ? prinPart : pay - interest;
+      if (principal > bal || m === N) principal = bal;
+    }
+    lastRate = rate;
+    let extra = 0;
+    if (m % 12 === 0) {
+      if (p.extraAnnual > 0 && y >= p.extraStart) extra += p.extraAnnual;
+      if (p.lump > 0 && y === p.lumpYear) extra += p.lump;
+      extra = Math.min(extra, bal - principal);
+    }
+    bal = bal - principal - extra;
+    if (bal < 0.005) bal = 0;
+    if (extra > 0 && bal > 0 && m >= G) {
+      if (m === G || p.extraMode === 'reduce') recalc = true;
+      else end = m + (p.method === 'principal' ? Math.ceil(bal / prinPart - 1e-7) : monthsToPay(r, pay, bal));
+    }
+    totalInterest += interest;
+    rows.push({m, y, rate, interest, principal, extra, pay: interest + principal, bal, grace: m <= G});
+  }
+  const yearly = [];
+  for (const x of rows) {
+    const t = yearly[x.y - 1] || (yearly[x.y - 1] = {y: x.y, n: 0, pay: 0, interest: 0, principal: 0, extra: 0, bal: 0, rate: x.rate, grace: x.grace});
+    t.n++; t.pay += x.pay; t.interest += x.interest; t.principal += x.principal; t.extra += x.extra; t.bal = x.bal;
+  }
+  const repay = rows.slice(G);
+  let peak = rows[0];
+  for (const x of rows) if (x.pay > peak.pay + 0.01) peak = x;
+  return {rows, yearly, months: rows.length, G, totalInterest, first: rows[0].pay,
+    graceLast: G ? rows[Math.min(G, rows.length) - 1].pay : 0,
+    repayFirst: repay.length ? repay[0].pay : 0, repayLast: repay.length > 1 ? repay[repay.length - 2].pay : 0,
+    maxPay: peak.pay, maxYear: peak.y,
+    balAt: m => m <= 0 ? p.loan : (rows[m - 1] ? rows[m - 1].bal : 0)};
+}
+function params(withExtra) {
+  const p = {loan: num('loan'), annualRate: num('rate'), years: num('years'), graceYears: num('grace'), method: $('method').value, stages: []};
+  if ($('enableStages').checked) {
+    [2, 3, 4, 5].forEach(n => {
+      const f = 'stage' + n + 'From', r = 'stage' + n + 'Rate';
+      if ($(f).value !== '' && $(r).value !== '') p.stages.push({from: num(f), rate: num(r)});
+    });
+    p.stages.sort((a, b) => a.from - b.from);
+  }
+  if (withExtra && $('enableExtraPay').checked) Object.assign(p, {extraAnnual: num('extraPay'), extraStart: Math.max(1, num('extraStartYear')),
+    lump: num('lumpPay'), lumpYear: num('lumpYear'), extraMode: $('extraMode').value});
+  return p;
+}
+function validate(p) {
+  if (!(p.loan > 0)) return '貸款金額要大於 0。';
+  if (!Number.isInteger(p.years) || p.years < 1 || p.years > 40) return '總年限請輸入 1 到 40 的整數。';
+  if (!Number.isInteger(p.graceYears) || p.graceYears < 0 || p.graceYears > 10) return '寬限期請輸入 0 到 10 的整數。';
+  if (p.graceYears >= p.years) return '寬限期要比總年限短，否則沒有時間攤還本金。';
+  if ([p.annualRate, ...p.stages.map(s => s.rate)].some(r => r < 0 || r > 15)) return '利率請輸入 0 到 15 之間的數字。';
+  return '';
+}
+const debtRatio = (pay, income = num('income')) => income > 0 ? (pay + num('otherDebt')) / income * 100 : null;
+const level = r => r === null ? 'warn' : r < 30 ? 'success' : r <= 50 ? 'warn' : 'danger';
+const ratioText = r => r === null ? '未填收入' : pct(r);
+function monthsText(m) { const y = Math.floor(m / 12), k = m % 12; return (y ? y + ' 年' : '') + (k ? (y ? ' ' : '') + k + ' 個月' : '') || '0 個月'; }
+
+/* ========== 圖表 ========== */
+const charts = {};
+let noAnim = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const bgPlugin = {id: 'bg', beforeDraw(c) { c.ctx.save(); c.ctx.fillStyle = cssVar('--canvas'); c.ctx.fillRect(0, 0, c.width, c.height); c.ctx.restore(); }};
+const alpha = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, '0');
+function draw(id, type, labels, datasets, o = {}) {
+  const canvas = $(id);
+  if (typeof Chart === 'undefined') {
+    if (!canvas.parentNode.querySelector('.chart-off')) {
+      canvas.style.display = 'none';
+      canvas.parentNode.insertAdjacentHTML('beforeend', '<div class="chart-off">圖表元件沒有載入，請檢查網路後重新整理。數字與表格仍可正常使用。</div>');
+    }
+    return;
+  }
+  if (charts[id]) charts[id].destroy();
+  const tick = cssVar('--muted'), grid = cssVar('--grid'), f = o.percent ? v => v + '%' : v => (v / 1e4).toLocaleString('zh-TW', {maximumFractionDigits: 1}) + ' 萬';
+  charts[id] = new Chart(canvas, {type, data: {labels, datasets}, plugins: [bgPlugin], options: {
+    responsive: true, maintainAspectRatio: false, animation: noAnim || o.still ? false : {duration: 300},
+    interaction: {mode: 'index', intersect: false}, layout: {padding: 10},
+    scales: {
+      x: {stacked: !!o.stacked, grid: {display: false}, ticks: {color: tick, maxRotation: 0, autoSkip: true}, title: {display: !!o.x, text: o.x, color: tick}},
+      y: {stacked: !!o.stacked, beginAtZero: true, max: o.max, grid: {color: grid}, ticks: {color: tick, callback: f}}
+    },
+    plugins: {legend: {display: datasets.length > 1, labels: {color: cssVar('--label')}},
+      tooltip: {callbacks: {title: o.title, label: o.label || (c => `${c.dataset.label}：${o.percent ? pct(c.parsed.y) : fmt(c.parsed.y) + ' 元'}`)}}}
+  }});
+}
+const yearTitle = i => `第 ${i[0].label} 年`;
+const line = (label, data, color, dashed) => ({label, data, borderColor: color, backgroundColor: alpha(color, .12), borderWidth: dashed ? 2 : 2.5,
+  borderDash: dashed ? [5, 5] : [], pointRadius: 0, pointHitRadius: 10, tension: 0, fill: !dashed});
+
+/* ========== 分頁 1：基本模擬 ========== */
+function renderBasic(p, res) {
+  const noGrace = simulate({...p, graceYears: 0}), cmp = $('showComparison').checked, hasGrace = p.graceYears > 0;
+  $('gracePayment').textContent = hasGrace ? fmt(res.first) : '無';
+  $('graceSub').textContent = hasGrace ? '只繳利息' : '第一個月就開始還本金';
+  $('repayPayment').textContent = fmt(res.repayFirst);
+  const inc = res.graceLast > 0 ? (res.repayFirst / res.graceLast - 1) * 100 : 0;
+  const notes = [];
+  if (hasGrace && inc > 0) notes.push(`<span class="stat-increase">比寬限期多 ${pct(inc)}</span>`);
+  if (res.maxPay > res.repayFirst + 1) notes.push(`最高 ${fmt(res.maxPay)}（第 ${res.maxYear} 年）`);
+  if (p.method === 'principal') notes.push('之後逐月遞減');
+  $('increasePercent').innerHTML = notes.join('<br>') || '每月固定';
+  $('totalInterest').textContent = fmt(res.totalInterest);
+  const diff = res.totalInterest - noGrace.totalInterest;
+  $('interestDiff').innerHTML = !hasGrace ? '沒有寬限期的額外利息' : `比無寬限期多付 <span class="stat-increase">${fmt(diff)}</span>`;
+
+  const jump = hasGrace && res.repayFirst > 0;
+  $('warningBox').classList.toggle('show', jump);
+  if (jump) {
+    $('jumpMonth').textContent = res.G + 1;
+    $('jumpFrom').textContent = fmt(res.graceLast);
+    $('jumpTo').textContent = fmt(res.repayFirst);
+    $('jumpDiff').textContent = fmt(res.repayFirst - res.graceLast);
+    $('jumpPercent').textContent = res.graceLast > 0 ? '+' + pct(inc, 0) : '';
+    const r = debtRatio(res.maxPay);
+    $('burdenCheck').style.display = r === null ? 'none' : 'block';
+    if (r !== null) {
+      const c = `var(--${level(r)})`, name = r < 30 ? '健康' : r <= 50 ? '警戒' : r <= 70 ? '危險' : '極危險';
+      $('burdenBar').style.width = Math.max(8, Math.min(100, r)) + '%';
+      $('burdenBar').style.background = c;
+      $('burdenBar').textContent = pct(r, 0);
+      $('burdenRatio').innerHTML = `<b style="color:${c}">${pct(r)}</b>`;
+      $('burdenText').innerHTML = `<b style="color:${c}">${name}</b>　一般建議控制在 40% 以內，各銀行核貸標準不同`;
+    }
+  }
+  if ($('enableExtraPay').checked) {
+    const plain = simulate(params(false)), saved = plain.totalInterest - res.totalInterest, early = plain.months - res.months;
+    const paid = res.rows.reduce((a, x) => a + x.extra, 0);
+    const after = res.rows[res.months - 2] || res.rows[0];
+    $('extraResult').innerHTML = paid > 0
+      ? `<div class="success-text">共提前還款 ${fmt(paid)} 元，省下利息 ${fmt(saved)} 元</div><div class="stat-sub">${early > 0 ? `提早 ${monthsText(early)}還清，總共 ${monthsText(res.months)}` : `還清時間不變，最後月繳降到 ${fmt(after.pay)} 元`}</div>`
+      : '輸入金額後，這裡會顯示能省多少利息。';
+  }
+  const g = cssVar('--grace-color'), b = cssVar('--repay-color'), c = cssVar('--compare');
+  const ds = [{label: '平均月繳', data: res.yearly.map(y => y.pay / y.n), backgroundColor: res.yearly.map(y => y.grace ? g : b), borderRadius: 4}];
+  if (cmp) ds.push({label: '無寬限期', data: noGrace.yearly.map(y => y.pay / y.n), backgroundColor: c, borderRadius: 4});
+  const labels = Array.from({length: Math.max(res.yearly.length, cmp ? noGrace.yearly.length : 0)}, (_, i) => String(i + 1));
+  draw('barChart', 'bar', labels, ds, {x: '年', title: yearTitle});
+  if (charts.barChart) { charts.barChart.options.plugins.legend.display = false; charts.barChart.update('none'); }
+  const yrs = Array.from({length: p.years + 1}, (_, i) => i), dl = [line('剩餘本金', yrs.map(y => res.balAt(y * 12)), b)];
+  if (cmp) dl.push(line('無寬限期', yrs.map(y => noGrace.balAt(y * 12)), c, true));
+  draw('lineChart', 'line', yrs.map(String), dl, {x: '年', title: i => `第 ${i[0].label} 年底`});
+  $('noGraceLegend').style.display = cmp ? 'flex' : 'none';
+  renderSchedule(res);
+}
+function scheduleRows(res) {
+  const monthly = $('scheduleView').value === 'month', hasExtra = res.rows.some(x => x.extra > 0);
+  const head = [monthly ? '期數' : '年份', '利率%', monthly ? '月繳' : '全年繳款', '利息', '本金', ...(hasExtra ? ['額外還款'] : []), '剩餘本金'];
+  const src = monthly ? res.rows : res.yearly;
+  return {head, src, rows: src.map(x => [monthly ? x.m : x.y, +x.rate.toFixed(3), ...[x.pay, x.interest, x.principal, ...(hasExtra ? [x.extra] : []), x.bal].map(v => Math.round(v))])};
+}
+function renderSchedule(res) {
+  const t = scheduleRows(res);
+  $('scheduleTable').innerHTML = `<thead><tr>${t.head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>` +
+    t.rows.map((r, i) => `<tr class="${t.src[i].grace ? 'grace-row' : ''}">${r.map((v, k) => `<td>${k > 1 ? fmt(v) : v}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+
+/* ========== 分頁 2：升息壓力 ========== */
+function renderPressure(p) {
+  const from = Math.max(1, num('riseYear')), base = simulate(p), baseR = debtRatio(base.maxPay);
+  $('currentRate').textContent = p.annualRate + '%' + (p.stages.length ? '（分段利率）' : '');
+  $('currentPayment').textContent = fmt(base.maxPay);
+  $('currentRatio').textContent = ratioText(baseR);
+  const list = [['輕度升息', num('rate1')], ['中度升息', num('rate2')], ['重度升息', num('rate3')]].map(([label, up]) => {
+    const s = simulate({...p, shift: up, shiftFrom: from});
+    return {label, up, pay: s.maxPay, ratio: debtRatio(s.maxPay), first: s.first, extra: s.totalInterest - base.totalInterest};
+  });
+  $('scenarios').innerHTML = list.map(s => { const c = `var(--${level(s.ratio)})`, d = s.pay - base.maxPay; return `
+    <div class="comparison-card" style="border-color:${c}">
+      <div style="color:var(--muted);margin-bottom:10px">${s.label}：第 ${from} 年起利率 +${s.up}%</div>
+      <div class="split">
+        <div><div style="font-size:13px;color:var(--muted)">最高月繳</div><div class="big-number num" style="color:${c}">${fmt(s.pay)}</div>
+          <div class="stat-sub">每月多 ${fmt(d)}（+${pct(d / base.maxPay * 100)}），總利息多 ${wan(s.extra) || '0 元'}</div></div>
+        <div style="text-align:right"><div style="font-size:13px;color:var(--muted)">負債比</div><div class="big-number num" style="color:${c}">${ratioText(s.ratio)}</div></div>
+      </div></div>`; }).join('');
+  const worst = baseR === null ? null : Math.max(baseR, ...list.map(s => s.ratio));
+  $('pressureMarker').style.left = Math.min(worst || 0, 100) + '%';
+  const bad = worst === null || worst >= 30;
+  $('pressureWarning').classList.toggle('show', bad);
+  $('pressureSuccess').style.display = bad ? 'none' : 'block';
+  if (worst === null) $('pressureWarningText').textContent = '填入月收入後，才能判斷升息的負擔。';
+  else if (worst > 50) $('pressureWarningText').textContent = `最壞情況負債比達 ${pct(worst)}，風險偏高。可以降低貸款金額、拉長年限，或先存一筆備用金。`;
+  else if (bad) $('pressureWarningText').textContent = `升息後負債比可能達 ${pct(worst)}，請確認收入穩定。`;
+  else $('pressureSuccessText').textContent = `即使重度升息，負債比仍只有 ${pct(worst)}。`;
+  const all = [{label: '目前', pay: base.maxPay, ratio: baseR}, ...list];
+  draw('pressureChart', 'bar', all.map(s => s.label), [{label: '最高月繳', data: all.map(s => s.pay), backgroundColor: all.map(s => cssVar('--' + level(s.ratio))), borderRadius: 4, maxBarThickness: 90}],
+    {label: c => [`最高月繳：${fmt(c.parsed.y)} 元`, `負債比：${ratioText(all[c.dataIndex].ratio)}`]});
+  const cuts = [0, 10, 20, 30], inc = num('income');
+  $('heatTable').innerHTML = `<thead><tr><th scope="col">利率</th>${cuts.map(c => `<th scope="col">${c ? '收入 −' + c + '%' : '收入不變'}</th>`).join('')}</tr></thead><tbody>` +
+    [0, .5, 1, 1.5, 2, 3].map(u => { const mp = simulate({...p, shift: u, shiftFrom: from}).maxPay;
+      return `<tr><th scope="row">${u ? '+' + u + '%' : '不變'}</th>${cuts.map(c => { const r = debtRatio(mp, inc * (1 - c / 100)); return `<td class="h-${level(r)} t-${level(r)}">${r === null ? '-' : pct(r, 0)}</td>`; }).join('')}</tr>`; }).join('') + '</tbody>';
+}
+
+/* ========== 分頁 3：投資機會 ==========
+   兩方案每月總支出相同：寬限期省下的月繳投入帳戶，寬限期後多出的月繳由帳戶支付 */
+function fundPath(a, b, annual) {
+  const i = Math.pow(1 + annual / 100, 1 / 12) - 1, out = [0];
+  let w = 0;
+  for (let k = 0; k < Math.max(a.months, b.months); k++) {
+    w = w * (1 + i) + (b.rows[k] ? b.rows[k].pay : 0) - (a.rows[k] ? a.rows[k].pay : 0);
+    out.push(w);
+  }
+  return out;
+}
+function breakEven(a, b) {
+  let lo = 0, hi = 30;
+  const end = r => { const f = fundPath(a, b, r); return f[f.length - 1]; };
+  if (end(lo) >= -1) return 0;
+  for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; if (end(mid) < 0) lo = mid; else hi = mid; }
+  return hi;
+}
+function renderInvestment(p) {
+  show('investmentResults', p.graceYears > 0); show('investEmpty', p.graceYears === 0);
+  if (!p.graceYears) return;
+  const a = simulate(p), b = simulate({...p, graceYears: 0}), G = a.G;
+  const fee = num('investFee'), net = num('returnRate') - fee, path = fundPath(a, b, net);
+  const debt = m => a.balAt(m) - b.balAt(m), snap = path[G] - debt(G), final = path[path.length - 1], be = breakEven(a, b);
+  const invested = b.rows.slice(0, G).reduce((s, x, k) => s + x.pay - a.rows[k].pay, 0);
+  $('investTotal').textContent = fmt(path[G]);
+  $('investSub').textContent = `${p.graceYears} 年共投入 ${fmt(invested)}`;
+  $('extraDebt').textContent = fmt(debt(G));
+  $('netSnap').textContent = (snap > 0 ? '+' : '') + fmt(snap);
+  $('netSnap').className = 'stat-value num ' + (snap >= 0 ? 't-good' : 't-danger');
+  const win = final >= 0;
+  $('conclusionText').innerHTML = `<b class="${win ? 't-good' : 't-warn'}">${win ? '照這個報酬率，選寬限期並投資較有利' : '照這個報酬率，不選寬限期較有利'}</b><br>` +
+    `扣除費用後年報酬 ${pct(net, 2)}，寬限期結束時${snap >= 0 ? '多' : '少'} <b>${fmt(Math.abs(snap))}</b> 元；投資放到貸款期滿，${win ? '多' : '少'} <b>${fmt(Math.abs(final))}</b> 元。` +
+    `<br>前提是每個月都把省下的錢投進去，而且月繳跳升後仍付得出來。`;
+  $('breakEvenPoint').innerHTML = `<b>划算分界點：扣除費用後，年報酬要高於 ${pct(be, 2)}</b>${fee ? `（扣費前約 ${pct(be + fee, 2)}）` : ''}<br>寬限期等於用房貸利率借錢投資，所以報酬至少要贏過房貸利率。房貸利率是確定的成本，投資報酬不是。`;
+  const yrs = Array.from({length: p.graceYears + 1}, (_, i) => i);
+  draw('investmentChart', 'line', yrs.map(String), [line('投資成果', yrs.map(y => path[y * 12]), cssVar('--accent2')), line('比不寬限多欠的本金', yrs.map(y => debt(y * 12)), cssVar('--danger'), true)], {x: '年', title: i => `第 ${i[0].label} 年底`});
+  const mine = num('returnRate'), rs = [...new Set([-5, 0, 2, 4, 6, 8, mine])].sort((x, y) => x - y);
+  const cell = v => `<td class="${v >= 0 ? 't-good' : 't-danger'}">${v > 0 ? '+' : ''}${fmt(v)}</td>`;
+  $('returnTable').innerHTML = '<thead><tr><th scope="col">年報酬率（扣費前）</th><th scope="col">寬限期結束淨差額</th><th scope="col">貸款期滿淨差額</th></tr></thead><tbody>' + rs.map(r => {
+    const f = fundPath(a, b, r - fee);
+    return `<tr class="${r === mine ? 'current' : ''}"><td>${r}%${r === mine ? '（你的設定）' : ''}</td>${cell(f[G] - debt(G))}${cell(f[f.length - 1])}</tr>`; }).join('') + '</tbody>';
+}
+
+/* ========== 分頁 4：方案比較 ========== */
+const PLAN_KEY = 'loanCalcPlans_v1';
+const store = {get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }};
+let plans = store.get(PLAN_KEY); if (!Array.isArray(plans)) plans = [];
+function renderCompare(p) {
+  const base = simulate({...p, graceYears: 0}), gs = [...new Set([0, 1, 2, 3, 4, 5, p.graceYears])].filter(g => g < p.years).sort((a, b) => a - b);
+  $('graceTable').innerHTML = '<thead><tr>' + ['寬限期', '寬限期月繳', '攤還期第一個月', '最高負債比', '總利息', '多付利息'].map(h => `<th scope="col">${h}</th>`).join('') + '</tr></thead><tbody>' + gs.map(g => {
+    const s = simulate({...p, graceYears: g}), r = debtRatio(s.maxPay);
+    return `<tr class="${g === p.graceYears ? 'current' : ''}"><td>${g ? g + ' 年' : '不寬限'}${g === p.graceYears ? '（目前）' : ''}</td><td>${g ? fmt(s.first) : '-'}</td><td>${fmt(s.repayFirst)}</td><td class="t-${level(r)}">${ratioText(r)}</td><td>${fmt(s.totalInterest)}</td><td>${g ? '+' + fmt(s.totalInterest - base.totalInterest) : '-'}</td></tr>`; }).join('') + '</tbody>';
+  renderPlans();
+}
+function renderPlans() {
+  if (!plans.length) { $('planTable').innerHTML = '<tbody><tr><td>還沒有方案。調好上方條件，命名後按「存入目前條件」。</td></tr></tbody>'; return; }
+  const lowI = Math.min(...plans.map(x => x.interest)), lowP = Math.min(...plans.map(x => x.maxPay));
+  $('planTable').innerHTML = '<thead><tr>' + ['方案', '貸款金額', '利率', '年限／寬限', '第一個月', '最高月繳', '總利息', '還清時間', ''].map(h => `<th scope="col">${h}</th>`).join('') + '</tr></thead><tbody>' + plans.map((x, i) =>
+    `<tr><td>${esc(x.name)}</td><td>${wan(+x.loan)}</td><td>${esc(x.rateText)}</td><td>${+x.years}／${+x.grace} 年</td><td>${fmt(+x.first)}</td><td class="${x.maxPay === lowP ? 't-good' : ''}">${fmt(+x.maxPay)}${x.maxPay === lowP && plans.length > 1 ? ' 最低' : ''}</td><td class="${x.interest === lowI ? 't-good' : ''}">${fmt(+x.interest)}${x.interest === lowI && plans.length > 1 ? ' 最低' : ''}</td><td>${monthsText(+x.months)}</td><td><button type="button" class="btn small" data-load="${i}">載入</button> <button type="button" class="btn small" data-del="${i}">刪除</button></td></tr>`).join('') + '</tbody>';
+}
+$('savePlan').addEventListener('click', () => {
+  const p = params(true);
+  if (validate(p)) return;
+  if (plans.length >= 8) { $('planMsg').textContent = '最多 8 個方案，請先刪除一個。'; return; }
+  const s = simulate(p), name = $('planName').value.trim() || '方案 ' + (plans.length + 1);
+  plans.push({name, loan: p.loan, years: p.years, grace: p.graceYears, rateText: [p.annualRate, ...p.stages.map(x => x.rate)].join('→') + '%',
+    first: s.first, maxPay: Math.round(s.maxPay), interest: Math.round(s.totalInterest), months: s.months, state: getState()});
+  $('planMsg').textContent = store.set(PLAN_KEY, plans) ? `已存入「${name}」。` : `已加入「${name}」，但瀏覽器不允許儲存，關閉頁面後會消失。`;
+  $('planName').value = '';
+  renderPlans();
+});
+$('planTable').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.del !== undefined) { const [x] = plans.splice(+b.dataset.del, 1); store.set(PLAN_KEY, plans); $('planMsg').textContent = `已刪除「${x.name}」。`; renderPlans(); }
+  else { const x = plans[+b.dataset.load]; setState(x.state); $('planMsg').textContent = `已載入「${x.name}」的條件。`; refresh(); saveState(); }
+});
+
+/* ========== 分頁 5：買得起多少 ========== */
+let affordPrice = 0;
+const fees = () => ['taxFee', 'legalFee', 'agentFee', 'renovationBudget', 'movingCost'].reduce((a, id) => a + num(id), 0);
+function renderAfford(p) {
+  const unit = simulate({...p, loan: 1e6}).maxPay / 1e6, ltv = Math.min(100, Math.max(0, num('ltvPercent'))) / 100;
+  const cap = Math.max(0, num('income') * num('targetRatio') / 100 - num('otherDebt')), maxLoan = cap / unit;
+  const savings = num('savings'), rm = num('reserveMonths'), known = $('savings').value !== '';
+  const reserve = loan => rm * (num('otherExpense') + num('otherDebt') + loan * unit);
+  let price = 0;
+  if (!known) price = ltv > 0 ? maxLoan / ltv : 0;
+  else {
+    let lo = 0, hi = 1e10;
+    const ok = x => { const loan = Math.min(maxLoan, x * ltv); return x - loan + fees() + reserve(loan) <= savings; };
+    if (ok(0)) { for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; } price = lo; }
+    if (ltv >= 1) price = Math.min(price, maxLoan + savings);
+  }
+  price = Math.floor(price / 1e4 + 1e-6) * 1e4;
+  const byIncome = price * ltv >= maxLoan - 1e4, loan = Math.floor(Math.min(maxLoan, price * ltv) / 1e4 + 1e-6) * 1e4, cash = price - loan + fees();
+  affordPrice = price;
+  $('affPrice').textContent = price > 0 ? wan(price) : '目前無法負擔';
+  $('affWhy').textContent = num('income') <= 0 ? '請先填入月收入' : !known ? '只看收入，還沒考慮存款' : price <= 0 ? '存款扣掉稅費和備用金後不夠付頭期款' : byIncome ? '主要受收入限制' : '主要受存款限制';
+  $('affLoan').textContent = price > 0 ? wan(loan) : '-';
+  $('affPay').textContent = price > 0 ? `最高月繳 ${fmt(loan * unit)}，負債比 ${ratioText(debtRatio(loan * unit))}` : '-';
+  $('affCash').textContent = price > 0 ? wan(cash) : '-';
+  $('affLeft').textContent = !known ? '填入存款可算出剩餘現金' : price > 0 ? `買完還剩 ${wan(savings - cash) || '0 元'}` : '-';
+  $('applyAfford').disabled = !(price > 0 && loan > 0);
+  $('applyAfford').dataset.loan = loan;
+}
+$('applyAfford').addEventListener('click', e => {
+  $('housePrice').value = affordPrice; $('bankAppraisal').value = affordPrice; $('loan').value = e.currentTarget.dataset.loan;
+  refresh(); saveState(); window.scrollTo({top: 0, behavior: noAnim ? 'auto' : 'smooth'});
+});
+
+/* ========== 分頁 6：時間軸 ========== */
+let timer = null, curYear = 0, tl = null, tlLoan = 0;
+function renderTimeline(p, res) {
+  pause(); tl = res.yearly; tlLoan = p.loan;
+  curYear = Math.min(curYear, tl.length - 1);
+  $('timelineTitle').textContent = `${monthsText(res.months)}還款歷程`;
+  $('yearSlider').max = tl.length;
+  frame(curYear);
+}
+function frame(i) {
+  curYear = i;
+  const y = tl[i], paid = 1 - y.bal / tlLoan, before = i ? 1 - tl[i - 1].bal / tlLoan : 0, cum = tl.slice(0, i + 1).reduce((a, x) => a + x.interest, 0);
+  $('timelineYear').textContent = `第 ${i + 1} 年`; $('yearSlider').value = i + 1;
+  $('yearPayment').textContent = fmt(y.pay + y.extra);
+  $('yearBreakdown').textContent = `本金 ${fmt(y.principal + y.extra)} + 利息 ${fmt(y.interest)}`;
+  $('yearPrincipal').textContent = fmt(y.bal);
+  $('principalPercent').innerHTML = `已還清 <span class="t-good">${pct(paid * 100)}</span>`;
+  $('cumulativeInterest').textContent = fmt(cum);
+  $('interestPercent').textContent = `佔原貸款 ${pct(cum / tlLoan * 100)}`;
+  let ms = '';
+  if (y.bal === 0) ms = '🏁 <b>全部還清</b>，房子完全屬於你';
+  else if (y.grace && tl[i + 1] && !tl[i + 1].grace) ms = '🎯 <b>寬限期結束</b>，明年起開始還本金，月繳會跳升';
+  else if (paid >= .9 && before < .9) ms = '🏆 <b>進入尾聲</b>，剩餘本金不到 10%';
+  else if (paid >= .5 && before < .5) ms = '🎉 <b>還清一半</b>，已償還 50% 本金';
+  else if (i && y.rate !== tl[i - 1].rate) ms = `📈 <b>利率變為 ${+y.rate.toFixed(3)}%</b>，月繳重新計算`;
+  $('milestoneAlert').innerHTML = ms ? `<div class="milestone">${ms}</div>` : '';
+  const lab = tl.map(x => String(x.y)), cut = f => tl.map((x, k) => k <= i ? f(x) : null);
+  if (charts.timelineChart && charts.timelineChart._src === tl) {
+    const a = charts.timelineChart.data.datasets, b = charts.progressChart.data.datasets;
+    a[0].data = cut(x => x.principal + x.extra); a[1].data = cut(x => x.interest); b[0].data = cut(x => (1 - x.bal / tlLoan) * 100);
+    charts.timelineChart.update('none'); charts.progressChart.update('none');
+    return;
+  }
+  draw('timelineChart', 'bar', lab, [{label: '本金', data: cut(x => x.principal + x.extra), backgroundColor: cssVar('--repay-color')}, {label: '利息', data: cut(x => x.interest), backgroundColor: cssVar('--grace-color')}], {stacked: true, x: '年', title: yearTitle, still: true});
+  draw('progressChart', 'line', lab, [line('已還本金', cut(x => (1 - x.bal / tlLoan) * 100), cssVar('--repay-color'))], {percent: true, max: 100, x: '年', title: yearTitle, still: true});
+  if (charts.timelineChart) charts.timelineChart._src = tl;
+}
+function play() {
+  if (timer || !tl) return;
+  if (curYear >= tl.length - 1) frame(0);
+  $('playAnimation').disabled = true; $('pauseAnimation').disabled = false;
+  timer = setInterval(() => { if (curYear >= tl.length - 1) pause(); else frame(curYear + 1); }, num('animSpeed'));
+}
+function pause() { clearInterval(timer); timer = null; $('playAnimation').disabled = false; $('pauseAnimation').disabled = true; }
+$('playAnimation').addEventListener('click', play);
+$('pauseAnimation').addEventListener('click', pause);
+$('resetAnimation').addEventListener('click', () => { pause(); if (tl) frame(0); });
+$('yearSlider').addEventListener('input', e => { pause(); if (tl) frame(+e.target.value - 1); });
+$('animSpeed').addEventListener('change', () => { if (timer) { pause(); play(); } });
+
+/* ========== 分頁 7：財務健康 ========== */
+function renderDashboard(p) {
+  const res = simulate(p), income = num('income'), debt = num('otherDebt'), living = num('otherExpense'), pay = res.maxPay, r = debtRatio(pay);
+  if (r === null) {
+    $('healthStatus').textContent = '請先填入月收入'; $('healthStatus').style.color = 'var(--muted)'; $('healthDesc').textContent = '';
+    $('gaugeValue').textContent = '-'; $('gaugeFill').style.strokeDashoffset = 251.2;
+  } else {
+    const c = `var(--${level(r)})`;
+    $('gaugeFill').style.strokeDashoffset = 251.2 * (1 - Math.min(r, 100) / 100); $('gaugeFill').style.stroke = c; $('gaugeValue').textContent = pct(r);
+    $('healthStatus').textContent = r < 30 ? '財務健康 ✓' : r <= 50 ? '需要留意 ⚠' : '高風險 ⚠'; $('healthStatus').style.color = c;
+    $('healthDesc').textContent = r < 30 ? '負債比在安全範圍內' : r <= 50 ? '負債比偏高，建議控制支出' : '負債比過高，財務壓力大';
+  }
+  const setBar = (id, w, text, color) => { $(id).style.width = Math.max(0, Math.min(100, w)) + '%'; $(id).textContent = w >= 12 ? text : ''; if (color) $(id).style.background = color; };
+  const free = income - pay - debt - living, freePct = income > 0 ? free / income * 100 : 0;
+  $('disposableIncome').textContent = fmt(free);
+  setBar('disposableBar', freePct, pct(freePct), 'var(--success)');
+  $('disposableInfo').textContent = free >= 0 ? `月繳最高時，扣掉貸款和生活支出，每月還剩 ${fmt(free)} 元` : `月繳最高時，每月會不足 ${fmt(-free)} 元`;
+
+  const monthly = pay + debt + living, target = monthly * 6, known = $('savings').value !== '', left = num('savings') - purchase().totalCash, months = left / monthly;
+  $('emergencyFund').textContent = known ? (left >= 0 ? months.toFixed(1) + ' 個月' : '現金不足') : '目標 ' + wan(target);
+  setBar('emergencyBar', known ? months / 6 * 100 : 0, known ? pct(months / 6 * 100, 0) : '', months >= 6 ? 'var(--success)' : months >= 3 ? 'var(--warn)' : 'var(--danger)');
+  $('emergencyInfo').textContent = !known ? '填入現有存款，就能算出買房後還剩幾個月備用金。建議至少 6 個月。'
+    : left < 0 ? `買房需要準備 ${wan(purchase().totalCash)}，還差 ${wan(-left)}` : `買房後剩 ${wan(left) || '0 元'}，6 個月的目標是 ${wan(target)}`;
+
+  let up = 0;
+  if (r !== null && r < 50) { let lo = 0, hi = 10; for (let k = 0; k < 30; k++) { const mid = (lo + hi) / 2; if (debtRatio(simulate({...p, shift: mid}).maxPay) <= 50) lo = mid; else hi = mid; } up = lo; }
+  $('maxRateIncrease').textContent = up > 9.99 ? '超過 10%' : '+' + pct(up, 2);
+  setBar('rateIncreaseBar', up / 3 * 100, '+' + pct(up, 2), up > 2 ? 'var(--success)' : up > 1 ? 'var(--warn)' : 'var(--danger)');
+  $('rateIncreaseInfo').textContent = '利率再升這麼多，負債比會到 50%。' + (up > 2 ? '目前空間充足。' : up > 1 ? '空間中等，請留意升息。' : '空間有限，建議提前準備。');
+
+  const spare = Math.max(0, free * .3), sim = spare > 0 ? simulate({...p, extraAnnual: spare * 12, extraStart: p.graceYears + 1, extraMode: 'shorten'}) : null;
+  $('extraPaySuggestion').textContent = fmt(spare);
+  setBar('extraPayBar', spare / pay * 100, fmt(spare), 'var(--accent2)');
+  $('extraPayInfo').textContent = sim ? `若寬限期後把剩餘收入的 30% 拿來還本金，可省利息約 ${wan(res.totalInterest - sim.totalInterest)}，提早 ${monthsText(res.months - sim.months)}還清` : '目前沒有多餘的錢可以提前還款';
+
+  const rec = [];
+  if (r !== null && r > 50) rec.push(['🚨 先降低負債比', '可以減少貸款金額、拉長年限，或先還清車貸、信貸。']);
+  if (free < 0) rec.push(['🚨 每月收支不平衡', `月繳最高時每月不足 ${fmt(-free)} 元，請先調整房價或支出。`]);
+  if (known && left < 0) rec.push(['💵 頭期款不足', `還差 ${wan(-left)}。可以到「買得起多少」反推合適房價。`]);
+  else if (known && months < 6) rec.push(['💰 先補足備用金', `買房後只剩 ${months.toFixed(1)} 個月的支出，建議先存到 6 個月，再考慮投資或提前還款。`]);
+  if (r !== null && r <= 50 && up < 1) rec.push(['📈 留意升息', `利率再升 ${pct(up, 2)}，負債比就會到 50%。`]);
+  if (p.graceYears > 0 && res.repayFirst > res.graceLast) rec.push(['⏰ 提前適應月繳跳升', `寬限期後每月會多 ${fmt(res.repayFirst - res.graceLast)} 元。可以從現在起每月先存這筆差額。`]);
+  const age = getAge(), owe = age !== null && age < RETIRE ? res.balAt((RETIRE - age) * 12) : 0;
+  if (owe > 0) rec.push(['👴 退休時房貸還沒還完', `${RETIRE} 歲時還欠約 ${wan(Math.ceil(owe / 1e4) * 1e4)}。可以縮短年限、提前還款，或把這筆錢列入退休準備。`]);
+  if (spare > 0 && (!known || months >= 6)) rec.push(['✂️ 有餘裕提前還款', '每還一元本金，省下的就是房貸利率。先確認綁約期和違約金。']);
+  if (!rec.length) rec.push(['✓ 狀況良好', '維持目前的收支習慣即可。']);
+  $('recommendations').innerHTML = rec.map(([t, d]) => `<div class="rec"><b>${t}</b><span>${d}</span></div>`).join('');
+}
+
+/* ========== 購屋資訊 ========== */
+function purchase() {
+  const price = num('housePrice'), app = num('bankAppraisal'), base = app > 0 ? Math.min(price, app) : price;
+  const calc = Math.floor(base * num('ltvPercent') / 100 / 1e4 + 1e-6) * 1e4, loan = num('loan'), down = Math.max(0, price - loan);
+  return {price, calc, down, totalCash: down + fees()};
+}
+function renderPurchase() {
+  const q = purchase(), manual = num('loan') !== q.calc;
+  $('calcLoanAmount').textContent = fmt(q.calc);
+  $('calcLTV').textContent = q.price > 0 ? `占成交價 ${pct(q.calc / q.price * 100)}` : '-';
+  $('calcDownPayment').textContent = fmt(q.down);
+  $('calcTotalCash').textContent = fmt(q.totalCash);
+  show('loanReset', manual && q.calc > 0);
+  $('loanReset').textContent = `改回試算金額 ${wan(q.calc)}`;
+  document.querySelectorAll('.ltv-quick').forEach(b => b.classList.toggle('active', +b.dataset.ltv === num('ltvPercent')));
+}
+function applyLoan() { const c = purchase().calc; if (c > 0) $('loan').value = c; }
+
+/* ========== 年齡檢查 ========== */
+const AGE_SUM = 80, RETIRE = 65;
+function getAge() { const a = num('age'); return Number.isInteger(a) && a >= 18 && a <= 100 ? a : null; }
+function renderAge(p, res) {
+  const filled = $('age').value !== '', age = getAge();
+  show('ageBox', filled); show('ageFix', false);
+  if (!filled) return;
+  if (age === null) { $('ageText').textContent = '年齡請輸入 18 到 100 的整數。'; return; }
+  const sum = age + p.years, max = Math.min(40, AGE_SUM - age), left = age < RETIRE ? res.balAt((RETIRE - age) * 12) : p.loan, out = [];
+  out.push(`約 <b>${Math.ceil(age + res.months / 12)} 歲</b>還清${p.graceYears ? `，<b>${age + p.graceYears} 歲</b>寬限期結束、月繳開始跳升` : ''}。`);
+  out.push(sum > AGE_SUM ? `<span class="t-danger">年齡加年限是 ${sum}，超過青安 3.0 的上限 ${AGE_SUM}</span>，一般房貸也可能被要求縮短年限。` : `年齡加年限是 ${sum}，在青安 3.0 的上限 ${AGE_SUM} 以內。`);
+  if (age >= 50) out.push('青安 3.0 限申貸時未滿 50 歲，可能不符合。');
+  if (age < RETIRE) out.push(left > 0 ? `<span class="t-warn">${RETIRE} 歲時還欠 ${wan(Math.round(left / 1e4) * 1e4) || '不到 1 萬'}</span>，請先想好退休後怎麼還。` : `${RETIRE} 歲前可以還清。`);
+  out.push('<span style="color:var(--muted)">一般房貸的年齡規定各銀行不同，請以承辦銀行為準。</span>');
+  $('ageText').innerHTML = out.join('<br>');
+  if (sum > AGE_SUM && max > p.graceYears) { show('ageFix', true); $('ageFix').textContent = `年限改成 ${max} 年`; $('ageFix').dataset.years = max; }
+}
+$('ageFix').addEventListener('click', e => { $('years').value = e.currentTarget.dataset.years; refresh(); saveState(); });
+
+/* ========== 青安 3.0 ==========
+   條件：行政院 2026/7/16；利率：財政部 2026/12/23。利率調整時只要改這裡 */
+const QA = {base: 1.9, stages: [[4, 2.025], [5, 2.15], [6, 2.275], [7, 2.4]], ageUnder: 50, ageSum: 80, income: 2e6, ltv: 80, years: 40, grace: 5,
+  price: {tp: 3.5e7, nt: 2.5e7, ot: 2e7}, cap: {normal: 1e7, wed: 1.2e7, child: 1.5e7}};
+let qaBefore = null;
+function qaPlan() {
+  const age = getAge(), price = num('housePrice'), app = num('bankAppraisal'), base = app > 0 ? Math.min(price, app) : price;
+  const cap = QA.cap[$('family').value], byLtv = Math.floor(base * Math.min(QA.ltv, num('ltvPercent')) / 100 / 1e4 + 1e-6) * 1e4;
+  const years = Math.min(QA.years, age ? QA.ageSum - age : QA.years);
+  return {age, cap, byLtv, loan: Math.min(cap, byLtv), years, top: Math.max(price, app)};
+}
+function renderQa() {
+  const q = qaPlan(), items = [], add = (s, t) => items.push([s, t]);
+  const own = $('ownHome').value, used = $('usedQa').value, reg = $('region').value, inc = $('annualIncome').value;
+  if (q.age === null) add('ask', '填入年齡：申貸時要未滿 50 歲');
+  else add(q.age < QA.ageUnder ? 'ok' : 'no', q.age < QA.ageUnder ? `${q.age} 歲，未滿 50 歲，最長可貸 ${q.years} 年` : `${q.age} 歲，超過「未滿 50 歲」的限制`);
+  if (inc === '') add('ask', '填入本人年所得：不能超過 200 萬');
+  else add(num('annualIncome') <= QA.income ? 'ok' : 'no', `本人年所得 ${wan(num('annualIncome')) || '0 元'}，上限 200 萬`);
+  if (!reg) add('ask', '選擇房屋所在地：各地房價上限不同');
+  else add(q.top <= QA.price[reg] ? 'ok' : 'no', `總價與鑑價較高者 ${wan(q.top)}，當地上限 ${wan(QA.price[reg])}`);
+  add(own ? (own === 'no' ? 'ok' : 'no') : 'ask', own === 'no' ? '名下沒有自有住宅' : own ? '名下已有自有住宅，不符合青安條件；一般購屋貸款通常也不能有寬限期' : '確認本人、配偶、未成年子女名下沒有自有住宅');
+  add(used ? (used === 'no' ? 'ok' : 'no') : 'ask', used === 'no' ? '沒有用過青安貸款' : used ? '青安貸款限貸一次，已用過通常不能再申請' : '確認以前沒用過青安貸款');
+  const bad = items.filter(x => x[0] === 'no').length, ask = items.filter(x => x[0] === 'ask').length;
+  $('qaVerdict').textContent = bad ? `可能不符合：有 ${bad} 項條件不合` : ask ? `還差 ${ask} 項資料，目前沒有不合的條件` : '初步符合青安 3.0 條件，仍以銀行審核為準';
+  $('qaVerdict').className = bad ? 't-danger' : ask ? '' : 't-success';
+  $('qaList').innerHTML = items.map(([s, t]) => `<li class="${s}">${t}</li>`).join('') +
+    `<li class="${q.byLtv > q.cap ? 'ask' : 'ok'}">最多可貸 ${wan(q.loan)}（額度上限 ${wan(q.cap)}，成數最高 8 成）${num('loan') > q.loan ? `，比目前貸款少 ${wan(num('loan') - q.loan)}，要補自備款` : ''}</li>`;
+  $('qaApply').textContent = bad ? '仍套用條件試算看看' : '套用青安 3.0 條件';
+  $('qaApply').disabled = q.years < 1 || q.loan <= 0;
+  show('qaUndo', !!qaBefore);
+}
+$('qaApply').addEventListener('click', () => {
+  if (!qaBefore) qaBefore = getState();
+  const q = qaPlan();
+  $('rate').value = QA.base; $('years').value = q.years; $('grace').value = Math.max(0, Math.min(QA.grace, num('grace'), q.years - 1));
+  if (num('ltvPercent') > QA.ltv) $('ltvPercent').value = QA.ltv;
+  $('loan').value = q.loan; $('enableStages').checked = true;
+  QA.stages.forEach(([y, r], i) => { $('stage' + (i + 2) + 'From').value = y; $('stage' + (i + 2) + 'Rate').value = r; });
+  $('qaMsg').textContent = `已套用：貸款 ${wan(q.loan)}、${q.years} 年、寬限期 ${$('grace').value} 年，以及五段利率。`;
+  refresh(); saveState();
+});
+$('qaUndo').addEventListener('click', () => {
+  const old = qaBefore; qaBefore = null;
+  setState(Object.fromEntries(['rate', 'years', 'grace', 'ltvPercent', 'loan', 'enableStages', ...STAGE_IDS].map(k => [k, old[k]])));
+  $('qaMsg').textContent = '已還原套用前的貸款條件。'; refresh(); saveState();
+});
+
+/* ========== 轉貸／增貸 ========== */
+function monthly({bal, n, g, rateAt}) {
+  const rows = []; let pay = 0, last = null;
+  for (let m = 1; m <= n; m++) {
+    const r = rateAt(m) / 1200, interest = bal * r;
+    if (m > g && (last === null || r !== last)) pay = pmt(r, n - m + 1, bal);
+    if (m > g) last = r;
+    const principal = m <= g ? 0 : m === n ? bal : Math.min(bal, pay - interest);
+    bal = Math.max(0, bal - principal);
+    rows.push({interest, pay: interest + principal, bal});
+  }
+  return rows;
+}
+const sumInt = (rows, m) => rows.slice(0, m).reduce((a, x) => a + x.interest, 0);
+function refiCalc() {
+  const v = {bal: num('rfBal'), n: num('rfLeft'), old: num('rfOld'), og: num('rfOldGrace'), rate: num('rfNew'), n2: num('rfYears') * 12, g2: num('rfGrace') * 12,
+    top: num('rfTop'), pm: num('rfPromoM'), pr: $('rfPromoR').value === '' ? null : num('rfPromoR')};
+  const whole = [v.n, v.og, v.n2, v.g2, v.pm].every(x => Number.isInteger(x) && x >= 0);
+  if (!(v.bal > 0)) return {err: '剩餘本金要大於 0。'};
+  if (!whole || v.n < 1 || v.n > 480 || v.n2 < 12 || v.n2 > 480) return {err: '剩餘期數請填 1 到 480 個月，新年限請填 1 到 40 年，都要是整數。'};
+  if (v.og >= v.n || v.g2 >= v.n2) return {err: '寬限期要比還款時間短。'};
+  if ([v.old, v.rate, v.pr || 0].some(r => r < 0 || r > 15)) return {err: '利率請輸入 0 到 15 之間的數字。'};
+  if ([v.top, num('rfPenalty'), num('rfFixed'), num('rfReg')].some(x => x < 0)) return {err: '增貸金額與費用不能是負數。'};
+  if (v.pm > 0 && v.pr === null) return {err: '有前段優惠時，請一起填優惠利率。'};
+  const newRate = m => v.pm > 0 && m <= v.pm ? v.pr : v.rate, oldRows = r => monthly({bal: v.bal, n: v.n, g: v.og, rateAt: () => r});
+  const a = oldRows(v.old), b = monthly({bal: v.bal, n: v.n2, g: v.g2, rateAt: newRate}), full = v.top > 0 ? monthly({bal: v.bal + v.top, n: v.n2, g: v.g2, rateAt: newRate}) : b;
+  const penalty = v.bal * num('rfPenalty') / 100, autoReg = Math.round((v.bal + v.top) * 1.2 / 1000), reg = $('rfReg').value === '' ? autoReg : num('rfReg');
+  const cost = penalty + num('rfFixed') + reg, len = Math.max(v.n, v.n2), net = [-cost];
+  for (let m = 1; m <= len; m++) net.push(net[m - 1] + (a[m - 1] ? a[m - 1].interest : 0) - (b[m - 1] ? b[m - 1].interest : 0));
+  const hold = Math.min(Math.max(1, Math.round(num('rfHold') * 12)), len), back = net.findIndex((x, m) => m > 0 && x >= 0);
+  // 原銀行降到多少，持有期間的總成本就和轉貸相同
+  let match = null; const target = sumInt(b, hold) + cost;
+  if (net[hold] > 0) { let lo = 0, hi = v.old; for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (sumInt(oldRows(mid), hold) > target) hi = mid; else lo = mid; } match = lo; }
+  return {v, a, b, full, cost, penalty, reg, autoReg, net, hold, back, match, len};
+}
+function renderRefi() {
+  $('rfLeftText').textContent = '約 ' + monthsText(num('rfLeft'));
+  const c = refiCalc(); show('rfError', !!c.err); show('rfResults', !c.err);
+  if (c.err) { $('rfError').textContent = c.err; return; }
+  const {v, a, b, full, net, hold} = c, n = net[hold], end = net[c.len], good = n > 0, peak = r => r.reduce((x, y) => Math.max(x, y.pay), 0);
+  $('rfReg').placeholder = '自動估算 ' + fmt(c.autoReg);
+  $('rfBack').textContent = c.back < 0 ? '無法回本' : c.back + ' 個月';
+  $('rfBack').className = 'stat-value num ' + (good ? 't-good' : 't-danger');
+  $('rfCost').textContent = `總成本 ${fmt(c.cost)}（違約金 ${fmt(c.penalty)}、設定規費 ${fmt(c.reg)}）`;
+  const sign = x => (x > 0 ? '+' : '') + fmt(x);
+  $('rfNet').textContent = sign(n); $('rfNet').className = 'stat-value num ' + (good ? 't-good' : 't-danger');
+  $('rfNetSub').textContent = `持有 ${monthsText(hold)}，已扣掉成本`;
+  const d = full[0].pay - a[0].pay;
+  $('rfPay').textContent = sign(d); $('rfPay').className = 'stat-value num ' + (d <= 0 ? 't-good' : 't-danger');
+  $('rfPaySub').textContent = `${fmt(a[0].pay)} → ${fmt(full[0].pay)}${v.top > 0 ? '（含增貸）' : ''}`;
+  $('rfConclusion').innerHTML = `<b class="${good ? 't-good' : 't-warn'}">${good ? '持有期間內轉貸較省' : '持有期間內轉貸不划算'}</b><br>` +
+    (good ? `約 ${c.back} 個月回本，持有 ${monthsText(hold)}可淨省 <b>${fmt(n)}</b> 元。${c.match > 0 ? `<br>先拿新報價和原銀行談：利率若能降到 <b>${pct(c.match, 2)}</b> 以下，留在原銀行更省。` : ''}`
+      : `持有 ${monthsText(hold)}會多花 <b>${fmt(-n)}</b> 元。${c.back > hold ? `要持有 ${monthsText(c.back)}以上才回本。` : c.back > 0 ? `雖然第 ${c.back} 個月曾經回本，但新貸款還本較慢，後來利息反而更多。` : '可以先和原銀行談降息。'}`) +
+    (v.top > 0 ? `<br>增貸 ${wan(v.top)} 到期共要付利息約 <b>${wan(Math.round((sumInt(full, v.n2) - sumInt(b, v.n2)) / 1e4) * 1e4) || '不到 1 萬'}</b>，這筆另外計算。` : '');
+  const w = [];
+  if (v.n2 > v.n) w.push(`年限比原本多 ${monthsText(v.n2 - v.n)}。月繳會降低，但還本變慢，放到期滿${end >= 0 ? `淨省 ${fmt(end)}` : `反而多花 ${fmt(-end)}`} 元。`);
+  if (v.g2 > 0) w.push(`新寬限期結束後，月繳會跳到 ${fmt(full[v.g2].pay)} 元。`);
+  if (v.og > 0 && v.g2 === 0) w.push(`目前還在寬限期，不轉貸的話，${v.og} 個月後月繳會變成 ${fmt(a[v.og].pay)} 元。`);
+  if (v.pm > 0 && v.rate > v.pr) w.push(`優惠 ${v.pm} 個月後，利率會升到 ${v.rate}%。`);
+  const r = debtRatio(peak(full)); if (r !== null && r > 50) w.push(`新貸款最高月繳的負債比是 ${pct(r)}，審核可能較困難。`);
+  w.push('新銀行通常會重新綁約，綁約期內再轉貸或提前清償可能要付違約金。');
+  show('rfWarn', true); $('rfWarn').innerHTML = w.join('<br>');
+  const row = (t, x, y) => `<tr><td>${t}</td><td>${x}</td><td>${y}</td></tr>`;
+  $('rfTable').innerHTML = `<thead><tr><th scope="col">項目</th><th scope="col">不轉貸</th><th scope="col">轉貸${v.top > 0 ? '（含增貸）' : ''}</th></tr></thead><tbody>` +
+    row('貸款金額', fmt(v.bal), fmt(v.bal + v.top)) + row('第一個月月繳', fmt(a[0].pay), fmt(full[0].pay)) + row('最高月繳', fmt(peak(a)), fmt(peak(full))) +
+    row('還款時間', monthsText(v.n), monthsText(v.n2)) + row(`${monthsText(hold)}後剩餘本金`, fmt(a[hold - 1] ? a[hold - 1].bal : 0), fmt(full[hold - 1] ? full[hold - 1].bal : 0)) +
+    row('到期總利息', fmt(sumInt(a, v.n)), fmt(sumInt(full, v.n2))) + row('轉貸成本', '0', fmt(c.cost)) + '</tbody>';
+  const ys = Array.from({length: Math.ceil(c.len / 12) + 1}, (_, i) => i);
+  draw('refiChart', 'line', ys.map(String), [line('累積淨省', ys.map(y => net[Math.min(y * 12, c.len)]), cssVar('--accent2'))], {x: '年', title: i => `第 ${i[0].label} 年底`});
+}
+$('rfImport').addEventListener('click', () => {
+  const p = params(true), paid = num('rfPaid') * 12, e = validate(p);
+  if (e) { $('rfMsg').textContent = '上方貸款條件有誤：' + e; return; }
+  const s = simulate(p);
+  if (!Number.isInteger(paid) || paid < 0 || paid >= s.months) { $('rfMsg').textContent = '已繳年數要比還清時間短，而且是整數。'; return; }
+  $('rfBal').value = Math.round(s.balAt(paid)); $('rfLeft').value = s.months - paid; $('rfOld').value = +s.rows[paid].rate.toFixed(3); $('rfOldGrace').value = Math.max(0, s.G - paid);
+  $('rfYears').value = Math.max(1, Math.ceil((s.months - paid) / 12));
+  $('rfMsg').textContent = '已帶入。' + (s.rows.slice(paid).some(x => x.rate !== s.rows[paid].rate) ? '原貸款之後會調利率，這裡只用目前利率估算。' : '');
+  refresh(); saveState();
+});
+
+/* ========== 閒錢：提前還款 vs 投資 ==========
+   每月總支出相同；A 先還本金，還清後才投資；B 照原本月繳，閒錢投資 */
+function duel(p, monthly, lump, net) {
+  const s = simulate(p), i = Math.pow(1 + net / 100, 1 / 12) - 1;
+  let bal = Math.max(0, p.loan - lump), fA = Math.max(0, lump - p.loan), fB = lump, intA = 0, done = bal === 0 ? 0 : -1;
+  const adv = [0];
+  s.rows.forEach((x, k) => {
+    const it = bal * x.rate / 1200, budget = x.pay + monthly, pay = Math.min(budget, bal + it);
+    intA += it; bal = bal + it - pay; if (bal < 0.005) bal = 0;
+    fA = fA * (1 + i) + budget - pay; fB = fB * (1 + i) + monthly;
+    if (bal === 0 && done < 0) done = k + 1;
+    adv.push((fB - x.bal) - (fA - bal));
+  });
+  return {adv, fA, fB, done, saved: s.totalInterest - intA, months: s.months};
+}
+function renderDuel(p) {
+  const mon = Math.max(0, num('pvMonthly')), lump = Math.max(0, num('pvLump')), on = mon + lump > 0;
+  show('pvNone', !on); show('pvResults', on); show('pvChartCard', on);
+  if (!on) return;
+  const fee = num('investFee'), net = num('returnRate') - fee, d = duel(p, mon, lump, net), end = d.adv[d.months];
+  let lo = 0, hi = 30;
+  for (let k = 0; k < 45; k++) { const mid = (lo + hi) / 2; if (duel(p, mon, lump, mid).adv[d.months] < 0) lo = mid; else hi = mid; }
+  $('pvA').textContent = wan(Math.round(d.fA)) || '0'; $('pvASub').textContent = `提早 ${monthsText(d.months - d.done)}還清，省利息 ${wan(Math.round(d.saved))}`;
+  $('pvB').textContent = wan(Math.round(d.fB)) || '0'; $('pvBSub').textContent = `房貸照原計畫，${monthsText(d.months)}還清`;
+  $('pvBe').textContent = '> ' + pct(hi + fee, 2); $('pvBeSub').textContent = `扣費前。扣費後要高於 ${pct(hi, 2)}`;
+  $('pvText').innerHTML = `<b class="${end >= 0 ? 't-good' : 't-warn'}">${end >= 0 ? '照這個報酬率，投資較有利' : '照這個報酬率，提前還款較有利'}</b>：扣費後年報酬 ${pct(net, 2)}，期滿相差 <b>${fmt(Math.abs(end))}</b> 元。<br>提前還款的好處是確定的；投資可能虧損，但急用時較容易拿回現金。兩種做法都要先留足備用金。`;
+  const ys = Array.from({length: Math.ceil(d.months / 12) + 1}, (_, k) => k);
+  draw('duelChart', 'line', ys.map(String), [line('投資領先金額', ys.map(y => d.adv[Math.min(y * 12, d.months)]), cssVar('--accent2'))], {x: '年', title: i => `第 ${i[0].label} 年底`});
+}
+
+/* ========== 隨機模擬 ========== */
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const quant = (arr, q) => arr[Math.min(arr.length - 1, Math.floor(q * arr.length))];
+function monteCarlo(p, o) {
+  const rand = rng(o.seed), gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+  const base = simulate(p).yearly.map(y => y.rate), N = p.years * 12, G = p.graceYears * 12, H = Math.min(o.years, p.years);
+  const failAt = new Array(H).fill(0), pays = Array.from({length: H}, () => new Float64Array(o.paths)), needs = new Float64Array(o.paths);
+  let over = 0, lose = 0;
+  for (let k = 0; k < o.paths; k++) {
+    let bal = p.loan, shock = 0, inc = o.income, live = o.living, cum = 0, min = 0, jobless = 0, failed = false, high = false;
+    let balA = Math.max(0, p.loan - o.lump), fA = Math.max(0, o.lump - p.loan), fB = o.lump, part = 0;
+    for (let y = 0; y < H; y++) {
+      if (y) { shock += o.drift + o.rateVol * gauss(); inc *= Math.max(0, 1 + (o.incG + o.incVol * gauss()) / 100); live *= 1 + o.infl / 100; }
+      const rate = Math.max(0, base[y] + shock), r = rate / 1200, i = Math.pow(Math.max(0.05, 1 + (o.ret + o.retVol * gauss()) / 100), 1 / 12) - 1;
+      if (rand() < o.loss) jobless = Math.max(jobless, o.lossM);
+      let level = 0, top = 0;
+      for (let m = y * 12 + 1; m <= y * 12 + 12; m++) {
+        const it = bal * r;
+        if (m > G && (level === 0)) { level = 1; part = p.method === 'principal' ? bal / (N - m + 1) : pmt(r, N - m + 1, bal); }
+        const prin = m <= G ? 0 : Math.min(bal, p.method === 'principal' ? part : part - it), pay = it + prin;
+        bal -= prin; if (pay > top) top = pay;
+        const got = jobless > 0 ? 0 : inc; if (jobless > 0) jobless--;
+        const left = got - pay - o.debt - live;
+        cum += left > 0 ? left * o.save : left;
+        if (cum < min) min = cum;
+        if (!failed && o.cash + cum < 0) { failed = true; failAt[y]++; }
+        if (o.extra + o.lump > 0) {
+          const ia = balA * r, budget = pay + o.extra, pa = Math.min(budget, balA + ia);
+          balA = Math.max(0, balA + ia - pa); fA = fA * (1 + i) + budget - pa; fB = fB * (1 + i) + o.extra;
+        }
+      }
+      pays[y][k] = top;
+      if (inc <= 0 || (top + o.debt) / inc > .5) high = true;
+    }
+    if (high) over++;
+    if (fB - bal < fA - balA) lose++;
+    needs[k] = -min;
+  }
+  pays.forEach(a => a.sort()); needs.sort();
+  let c = 0; const cumFail = failAt.map(x => (c += x) / o.paths * 100);
+  return {H, cumFail, fail: c / o.paths * 100, over: over / o.paths * 100, lose: lose / o.paths * 100, need: quant(needs, .95), pays};
+}
+function renderMC(p) {
+  const income = num('income'), on = income > 0;
+  show('mcEmpty', !on); show('mcResults', on); show('mcCharts', on);
+  if (!on) return;
+  const debt = Math.max(0, num('otherDebt')), living = Math.max(0, num('otherExpense')), known = $('savings').value !== '';
+  const cash = known ? Math.max(0, num('savings') - purchase().totalCash) : 6 * (simulate(p).first + debt + living);
+  const extra = Math.max(0, num('pvMonthly')), lump = Math.max(0, num('pvLump'));
+  const r = monteCarlo(p, {seed: num('mcSeed'), paths: clamp(num('mcPaths'), 100, 5000), years: clamp(Math.round(num('mcYears')), 1, 40), income, debt, living, cash, extra, lump,
+    rateVol: Math.max(0, num('mcRateVol')), drift: num('mcRateDrift'), incG: num('cfIncG'), incVol: Math.max(0, num('mcIncVol')), infl: num('cfInfl'), loss: clamp(num('mcLoss'), 0, 100) / 100,
+    lossM: clamp(Math.round(num('mcLossM')), 0, 36), save: clamp(num('mcSave'), 0, 100) / 100, ret: num('returnRate') - num('investFee'), retVol: Math.max(0, num('mcRetVol'))});
+  const cls = x => 'stat-value num ' + (x < 5 ? 't-success' : x < 20 ? 't-warn' : 't-danger');
+  $('mcFail').textContent = r.fail < .1 ? '不到 0.1%' : pct(r.fail); $('mcFail').className = cls(r.fail); $('mcFailSub').textContent = `${r.H} 年內，起始備用金 ${wan(Math.round(cash)) || '0 元'}`;
+  $('mcRatio').textContent = pct(r.over); $('mcRatio').className = cls(r.over); $('mcRatioSub').textContent = '以有工作時的收入計算';
+  $('mcLose').textContent = extra + lump > 0 ? pct(r.lose) : '-'; $('mcLoseSub').textContent = extra + lump > 0 ? `${r.H} 年後比較，閒錢沿用「投資機會」分頁` : '請到「投資機會」分頁填閒錢';
+  $('mcText').innerHTML = (r.need > 0 ? `想把付不出月繳的機率壓到約 5%，買房後至少要留 <b>${wan(Math.ceil(r.need / 1e4) * 1e4)}</b>。` : '這組假設下，就算買房後沒有備用金，也有 95% 以上的模擬付得出月繳。實際上仍建議留 6 個月支出。') +
+    (known ? '' : '<br>還沒填存款，先以 6 個月支出當作起始備用金。到「財務健康」分頁填入存款會更準。');
+  const ys = r.cumFail.map((_, i) => String(i + 1));
+  draw('mcFailChart', 'line', ys, [line('累積機率', r.cumFail, cssVar('--danger'))], {percent: true, x: '年', title: yearTitle});
+  const c = cssVar('--repay-color'), q = v => r.pays.map(a => quant(a, v));
+  const hiL = line('較差（90%）', q(.9), cssVar('--danger'), true), mid = line('中間值', q(.5), c), low = line('較好（10%）', q(.1), cssVar('--success'), true); mid.fill = false;
+  draw('mcPayChart', 'line', ys, [hiL, mid, low], {x: '年', title: yearTitle});
+}
+$('mcAgain').addEventListener('click', () => { $('mcSeed').value = Math.floor(Math.random() * 1e9); refresh(); saveState(); });
+
+/* ========== 家庭現金流 ========== */
+const KINDS = {exp: '每月支出增加', cut: '每月收入減少', set: '每月收入變成', once: '一次性支出', gain: '一次性收入'};
+const EV_PRESET = {
+  baby: () => ({name: '生小孩', kind: 'exp', amt: 20000, from: 3, to: 24}), car: () => ({name: '換車', kind: 'once', amt: 800000, from: 5, to: ''}),
+  single: () => ({name: '單薪期間', kind: 'cut', amt: 60000, from: 3, to: 5}), fix: () => ({name: '房屋修繕', kind: 'once', amt: 300000, from: 15, to: ''}),
+  retire: () => ({name: '退休', kind: 'set', amt: 40000, from: getAge() !== null && getAge() < RETIRE ? RETIRE - getAge() + 1 : 26, to: ''}), other: () => ({name: '新事件', kind: 'exp', amt: 10000, from: 1, to: ''})};
+function getEvents() {
+  try { const a = JSON.parse($('cfEvents').value);
+    return Array.isArray(a) ? a.slice(0, 20).filter(e => e && KINDS[e.kind]).map(e => ({name: String(e.name || '').slice(0, 20), kind: e.kind, amt: Math.max(0, +e.amt || 0), from: Math.max(1, Math.round(+e.from || 1)), to: e.to === '' || !(+e.to > 0) ? '' : Math.round(+e.to)})) : [];
+  } catch (err) { return []; }
+}
+let evShown = null;
+function setEvents(a, redraw) { $('cfEvents').value = JSON.stringify(a); if (!redraw) evShown = $('cfEvents').value; }
+function renderEvents() {
+  if (evShown === $('cfEvents').value) return;
+  evShown = $('cfEvents').value;
+  $('evList').innerHTML = getEvents().map((e, i) => `<div class="ev" data-i="${i}">
+    <div><label>名稱<input data-k="name" type="text" maxlength="20" value="${esc(e.name)}"></label></div>
+    <div><label>種類<select data-k="kind">${Object.entries(KINDS).map(([k, t]) => `<option value="${k}"${k === e.kind ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <div><label>金額（元）<input data-k="amt" type="number" min="0" step="1000" value="${e.amt}"></label></div>
+    <div><label>從第幾年<input data-k="from" type="number" min="1" step="1" value="${e.from}"></label></div>
+    <div><label>到第幾年<input data-k="to" type="number" min="1" step="1" value="${e.to}" ${e.kind === 'once' || e.kind === 'gain' ? 'placeholder="只發生一次" disabled' : 'placeholder="一直持續"'}></label></div>
+    <button type="button" class="btn small" aria-label="刪除${esc(e.name)}">刪除</button></div>`).join('') || '<div class="field-hint">還沒有事件。按上面的按鈕加入，再改成自己的金額和年份。</div>';
+}
+document.querySelectorAll('[data-ev]').forEach(b => b.addEventListener('click', () => {
+  const a = getEvents(); if (a.length >= 20) { $('evMsg').textContent = '最多 20 個事件。'; return; }
+  const e = EV_PRESET[b.dataset.ev](); a.push(e); setEvents(a, true);
+  if (e.from > num('cfYears')) $('cfYears').value = Math.min(60, e.from + 10);
+  $('evMsg').textContent = `已加入「${e.name}」，金額和年份是範例，請改成自己的數字。`; refresh(); saveState();
+}));
+$('evList').addEventListener('input', e => {
+  const row = e.target.closest('.ev'), k = e.target.dataset.k; if (!row || !k) return;
+  const a = getEvents(); a[+row.dataset.i][k] = e.target.value;
+  setEvents(a, k === 'kind');
+});
+$('evList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = getEvents(), [x] = a.splice(+b.closest('.ev').dataset.i, 1); setEvents(a, true); $('evMsg').textContent = `已刪除「${x.name}」。`; refresh(); saveState(); });
+function cashflow(res, o) {
+  const out = []; let cash = o.start;
+  for (let y = 1; y <= o.years; y++) {
+    const g = Math.pow(1 + o.incG / 100, y - 1), f = Math.pow(1 + o.infl / 100, y - 1), names = [];
+    let inc = o.income * g * 12, exp = 0, once = 0;
+    const live = o.events.filter(e => e.kind === 'once' || e.kind === 'gain' ? y === e.from : y >= e.from && (e.to === '' || y <= e.to));
+    live.filter(e => e.kind === 'set').sort((a, b) => a.from - b.from).forEach(e => { inc = e.amt * f * 12; });
+    live.forEach(e => {
+      if (e.kind === 'cut') inc -= e.amt * g * 12; else if (e.kind === 'exp') exp += e.amt * f * 12; else if (e.kind === 'once') once -= e.amt * f; else if (e.kind === 'gain') once += e.amt * f;
+      if (y === e.from) names.push(e.name);
+    });
+    inc = Math.max(0, inc);
+    const loan = res.yearly[y - 1] ? res.yearly[y - 1].pay + res.yearly[y - 1].extra : 0, debt = y <= o.debtYears ? o.debt * 12 : 0, living = o.living * f * 12 + exp;
+    const net = inc - loan - debt - living + once; cash += net;
+    out.push({y, inc, loan, debt, living, once, net, cash, names});
+  }
+  return out;
+}
+function renderCash(px, res) {
+  renderEvents();
+  const known = $('savings').value !== '', auto = known ? Math.max(0, num('savings') - purchase().totalCash) : 0, start = $('cfStart').value === '' ? auto : num('cfStart');
+  $('cfStart').placeholder = known ? '自動 ' + fmt(auto) : '留空以 0 計算'; $('cfStartHint').textContent = !known ? '' : num('savings') < purchase().totalCash ? `存款不夠付買房現金，還差 ${wan(purchase().totalCash - num('savings'))}` : '留空會用存款扣掉買房現金';
+  const rows = cashflow(res, {income: num('income'), living: num('otherExpense'), debt: num('otherDebt'), debtYears: num('cfDebtYears'), start, incG: num('cfIncG'), infl: num('cfInfl'), years: clamp(Math.round(num('cfYears')), 1, 60), events: getEvents()});
+  const age = getAge(), at = y => `第 ${y} 年${age !== null ? `（${age + y - 1} 歲）` : ''}`, low = rows.reduce((a, b) => b.cash < a.cash ? b : a), bad = rows.filter(r => r.net < 0), broke = rows.find(r => r.cash < 0), end = rows[rows.length - 1];
+  const spans = []; bad.forEach(r => { const s = spans[spans.length - 1]; if (s && s[1] === r.y - 1) s[1] = r.y; else spans.push([r.y, r.y]); });
+  const spanText = spans.map(([a, b]) => a === b ? a : `${a}–${b}`).join('、');
+  $('cfText').innerHTML = broke ? `<b class="t-danger">${at(broke.y)}現金會用完</b>，最多缺 <b>${wan(Math.round(-low.cash))}</b>。可以在那之前多存、延後大額支出，或降低房價與貸款。`
+    : bad.length ? `<b class="t-warn">現金撐得過去，但第 ${spanText} 年會入不敷出</b>，要靠存款補貼。` : '<b class="t-good">每一年都有結餘</b>，目前的安排沒有資金缺口。';
+  $('cfLow').textContent = low.cash < 0 ? '−' + wan(Math.round(-low.cash)) : wan(Math.round(low.cash)) || '0'; $('cfLow').className = 'stat-value num ' + (low.cash < 0 ? 't-danger' : ''); $('cfLowSub').textContent = at(low.y);
+  $('cfBad').textContent = bad.length ? bad.length + ' 年' : '沒有'; $('cfBadSub').textContent = bad.length ? `第 ${spanText} 年` : '每年都有結餘';
+  $('cfEnd').textContent = end.cash < 0 ? '−' + wan(Math.round(-end.cash)) : wan(Math.round(end.cash)) || '0'; $('cfEndSub').textContent = at(end.y);
+  const lab = rows.map(r => String(r.y)), good = cssVar('--success'), red = cssVar('--danger'), tip = i => { const r = rows[i[0].dataIndex]; return at(r.y) + (r.names.length ? '：' + r.names.join('、') : ''); };
+  draw('cashChart', 'line', lab, [line('年底現金', rows.map(r => r.cash), cssVar('--repay-color'))], {x: '年', title: tip});
+  draw('flowChart', 'bar', lab, [{label: '收支結餘', data: rows.map(r => r.net), backgroundColor: rows.map(r => r.net < 0 ? red : good), borderRadius: 3}], {x: '年', title: tip});
+  $('cashTable').innerHTML = '<thead><tr>' + ['年份', '收入', '房貸', '其他貸款', '生活支出', '一次性', '結餘', '年底現金', '事件'].map(h => `<th scope="col">${h}</th>`).join('') + '</tr></thead><tbody>' + rows.map(r =>
+    `<tr><td>${at(r.y)}</td>${[r.inc, r.loan, r.debt, r.living, r.once].map(v => `<td>${fmt(v)}</td>`).join('')}${[r.net, r.cash].map(v => `<td class="${v < 0 ? 't-danger' : ''}">${fmt(v)}</td>`).join('')}<td>${esc(r.names.join('、'))}</td></tr>`).join('') + '</tbody>';
+}
+
+/* ========== 賣房試算 ==========
+   稅率：所得稅法第 14 條之 4、第 4 條之 5（2026/12/25 查詢） */
+const HOUSE_TAX = {steps: [[2, 45], [5, 35], [10, 20], [Infinity, 15]], selfYears: 6, selfFree: 4e6, selfRate: 10, estRate: 3, estCap: 3e5};
+function sellAt(res, years, price) {
+  const m = Math.round(years * 12), buy = num('housePrice'), bal = res.balAt(m), agent = price * num('slAgent') / 100, other = num('slOther'), penalty = bal * num('slPenalty') / 100, lvt = num('slLvt');
+  const cost = buy + num('taxFee') + num('legalFee') + num('agentFee') + num('slReno'), exp = Math.max(agent + other, Math.min(price * HOUSE_TAX.estRate / 100, HOUSE_TAX.estCap));
+  const gain = Math.max(0, price - cost - exp - num('slLand')), self = $('slSelf').checked && years >= HOUSE_TAX.selfYears, rate = self ? HOUSE_TAX.selfRate : HOUSE_TAX.steps.find(s => years <= s[0])[1];
+  const tax = (self ? Math.max(0, gain - HOUSE_TAX.selfFree) : gain) * rate / 100;
+  return {m, price, bal, agent, other, penalty, lvt, cost, exp, gain, self, rate, tax, net: price - bal - agent - other - penalty - lvt - tax};
+}
+function renderSell(p, res) {
+  const buy = num('housePrice'), yrs = num('slYears'), err = buy <= 0 ? '請先在最上方填入房屋成交價。' : !(yrs > 0 && yrs <= 40) ? '持有年數請輸入 0.5 到 40。' : ['slAgent', 'slOther', 'slPenalty', 'slReno', 'slLvt', 'slLand', 'slPrice'].some(id => num(id) < 0) ? '費用與售價不能是負數。' : '';
+  show('slError', !!err); $('slError').textContent = err; show('slResults', !err);
+  if (err) return;
+  const custom = num('slPrice') > 0, g = custom ? Math.pow(num('slPrice') / buy, 1 / yrs) - 1 : num('slGrowth') / 100, priceAt = y => buy * Math.pow(1 + g, y);
+  const s = sellAt(res, yrs, custom ? num('slPrice') : priceAt(yrs)), initial = purchase().totalCash, paidIn = initial + res.rows.slice(0, s.m).reduce((a, x) => a + x.pay + x.extra, 0);
+  $('slNet').textContent = s.net < 0 ? '−' + wan(Math.round(-s.net)) : wan(Math.round(s.net)) || '0'; $('slNet').className = 'stat-value num ' + (s.net < 0 ? 't-danger' : 't-good');
+  $('slNetSub').textContent = `售價 ${wan(Math.round(s.price))}，${monthsText(s.m)}後賣`;
+  $('slTax').textContent = fmt(s.tax); $('slTaxSub').textContent = s.gain <= 0 ? '沒有課稅所得' : s.self ? `自住優惠：400 萬免稅，超過課 ${s.rate}%` : `課稅所得 ${wan(Math.round(s.gain))} × ${s.rate}%`;
+  const live = (paidIn - s.net) / s.m; $('slLive').textContent = fmt(live); $('slLiveSub').textContent = live >= 0 ? '投入的錢扣掉賣房拿回，不含管理費、房屋稅與維修' : '賣房拿回的比投入多';
+  let lo = 0, hi = buy * 20; const goal = initial + p.loan - s.bal;
+  for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (sellAt(res, yrs, mid).net < goal) lo = mid; else hi = mid; }
+  const notes = [];
+  if (s.net < 0) notes.push(`<b class="t-danger">賣房的錢不夠還清房貸和費用，還要補 ${fmt(-s.net)} 元。</b>`);
+  notes.push(`售價要到 <b>${wan(Math.round(hi / 1e4) * 1e4)}</b>，才能拿回買房現金和已還的本金（不含利息）。`);
+  const next = [[2, 2.5], [5, 5.5], ...($('slSelf').checked ? [[5.99, 6]] : []), [10, 10.5]].find(([lim, y]) => yrs <= lim && yrs < y);
+  if (next && s.tax > 0 && !s.self) { const t = sellAt(res, next[1], s.price), cut = s.tax - t.tax; if (cut > 0) notes.push(`${next[1] === 6 ? '住滿 6 年、適用自住優惠' : `持有超過 ${next[0]} 年`}後再賣，同樣售價的房地合一稅約少 <b>${fmt(cut)}</b> 元。`); }
+  if (yrs >= 6 && !$('slSelf').checked && s.tax > 0) notes.push('若符合自住優惠條件，請勾選上方選項，稅額可能大幅降低。');
+  if (num('slLvt') === 0) notes.push('土地增值稅目前是 0，實際通常要繳，實拿會再少一點。');
+  notes.push('換屋的話，2 年內買賣自住房可能適用重購退稅。');
+  $('slText').innerHTML = notes.join('<br>');
+  const row = (t, v, b) => `<tr class="${b ? 'current' : ''}"><td>${t}</td><td>${v < 0 ? '−' : ''}${fmt(Math.abs(v))}</td></tr>`;
+  $('slBreak').innerHTML = '<thead><tr><th scope="col">項目</th><th scope="col">金額（元）</th></tr></thead><tbody>' + row('售價', s.price) + row('還清剩餘房貸', -s.bal) + row('提前清償違約金', -s.penalty) + row('仲介費', -s.agent) + row('代書、履保等', -s.other) + row('土地增值稅', -s.lvt) + row('房地合一稅', -s.tax) + row('實拿現金', s.net, true) + '</tbody>';
+  const ys = Array.from({length: 20}, (_, i) => i + 1), all = ys.map(y => sellAt(res, y, priceAt(y)));
+  draw('sellChart', 'line', ys.map(String), [line('實拿現金', all.map(x => x.net), cssVar('--accent2')), line('剩餘房貸', all.map(x => x.bal), cssVar('--danger'), true)], {x: '年', title: i => `持有 ${i[0].label} 年`});
+  const list = [...new Set([1, 2, 3, 5, 6, 8, 10, 11, 15, 20, yrs])].sort((a, b) => a - b);
+  $('slTable').innerHTML = '<thead><tr>' + ['持有', '估計售價', '剩餘房貸', '稅率', '房地合一稅', '實拿現金'].map(h => `<th scope="col">${h}</th>`).join('') + '</tr></thead><tbody>' + list.map(y => { const x = y === yrs ? s : sellAt(res, y, priceAt(y));
+    return `<tr class="${y === yrs ? 'current' : ''}"><td>${y} 年${y === yrs ? '（你的設定）' : ''}</td><td>${fmt(x.price)}</td><td>${fmt(x.bal)}</td><td>${x.self ? '自住 10%' : x.rate + '%'}</td><td>${fmt(x.tax)}</td><td class="${x.net < 0 ? 't-danger' : ''}">${fmt(x.net)}</td></tr>`; }).join('') + '</tbody>';
+}
+
+/* ========== 狀態：自動保存、分享連結、同步欄位 ========== */
+const STAGE_IDS = [2, 3, 4, 5].flatMap(n => ['stage' + n + 'From', 'stage' + n + 'Rate']);
+const REFI_IDS = ['rfBal','rfLeft','rfOld','rfOldGrace','rfNew','rfYears','rfGrace','rfTop','rfPromoM','rfPromoR','rfHold','rfPenalty','rfFixed','rfReg'];
+const PLAN_IDS = ['mcYears','mcRateVol','mcRateDrift','mcIncVol','mcLoss','mcLossM','mcSave','mcRetVol','mcPaths','mcSeed','cfIncG','cfInfl','cfYears','cfDebtYears','slYears','slGrowth','slPrice','slAgent','slOther','slPenalty','slReno','slLvt','slLand','slSelf'];
+const FIELDS = ['housePrice','bankAppraisal','ltvPercent','taxFee','legalFee','agentFee','renovationBudget','movingCost','loan','rate','years','grace','income','otherDebt','method','age',
+  'enableStages', ...STAGE_IDS, ...REFI_IDS, ...PLAN_IDS, 'pvMonthly','pvLump','cfStart','cfEvents','annualIncome','region','family','ownHome','usedQa','showComparison','enableExtraPay','extraPay','extraStartYear','extraMode','lumpPay','lumpYear',
+  'rate1','rate2','rate3','riseYear','returnRate','investFee','savings','targetRatio','reserveMonths','otherExpense'];
+const PRIVATE = ['pvMonthly', 'pvLump', 'cfStart', 'cfEvents', 'cfDebtYears', 'annualIncome', 'family', 'ownHome', 'usedQa', ...REFI_IDS, 'age', 'income', 'otherDebt', 'savings', 'otherExpense'];
+const KEY = 'loanCalcState_v1';
+const read = el => el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value;
+const write = (el, v) => { if (el.type === 'checkbox') el.checked = v === '1' || v === true; else if (el.tagName === 'SELECT') { if ([...el.options].some(o => o.value === v)) el.value = v; } else el.value = v; };
+const getState = () => Object.fromEntries(FIELDS.map(id => [id, read($(id))]));
+const setState = s => FIELDS.forEach(id => { if (s && s[id] !== undefined && s[id] !== null) write($(id), String(s[id])); });
+const DEFAULTS = getState();
+const saveState = () => store.set(KEY, getState());
+function loadState() {
+  const q = new URLSearchParams(location.search), fromUrl = FIELDS.some(id => q.has(id));
+  setState(fromUrl ? Object.fromEntries(q) : store.get(KEY));
+}
+$('copyShareLink').addEventListener('click', async e => {
+  const b = e.currentTarget, q = new URLSearchParams(), s = getState();
+  FIELDS.forEach(id => { if (!PRIVATE.includes(id) && s[id] !== DEFAULTS[id]) q.set(id, s[id]); });
+  if (![...q].length) q.set('loan', s.loan);
+  const url = location.href.split(/[?#]/)[0] + '?' + q;
+  try { await navigator.clipboard.writeText(url); b.textContent = '✓ 已複製（不含個人資料）'; }
+  catch (err) { window.prompt('請手動複製連結（不含個人資料）：', url); }
+  setTimeout(() => { b.textContent = '🔗 複製分享連結'; }, 2500);
+});
+$('resetBtn').addEventListener('click', () => { if (confirm('要把所有欄位還原成預設值嗎？已存的方案會保留。')) { setState(DEFAULTS); refresh(); saveState(); } });
+
+/* ========== 畫面更新 ========== */
+let active = 'basic';
+function refresh() {
+  document.querySelectorAll('[data-sync]').forEach(el => { if (el !== document.activeElement) el.value = $(el.dataset.sync).value; });
+  document.querySelectorAll('[data-money]').forEach(el => { el.nextElementSibling.textContent = wan(parseFloat(el.value) || 0); });
+  show('stageSection', $('enableStages').checked); show('extraPaySection', $('enableExtraPay').checked);
+  renderPurchase(); renderQa();
+  show('kpis', active !== 'refi');
+  if (active === 'refi') renderRefi();
+  const p = params(false), px = params(true), err = validate(p);
+  show('errorBox', !!err); $('errorBox').textContent = err ? err + '下方仍是上一次的結果。' : '';
+  if (err) { show('ageBox', false); pause(); return; }
+  const res = simulate(px), r = debtRatio(res.maxPay);
+  renderAge(p, res);
+  $('kpi1L').textContent = p.graceYears ? '寬限期月繳' : '第一個月繳';
+  $('kpi1').textContent = fmt(res.first); $('kpi2').textContent = fmt(res.maxPay); $('kpi4').textContent = wan(Math.round(res.totalInterest / 1e4) * 1e4) || '0';
+  $('kpi3').textContent = r === null ? '-' : pct(r); $('kpi3').className = r === null ? '' : 't-' + level(r);
+  ({basic: () => renderBasic(px, res), pressure: () => { renderPressure(p); renderMC(p); }, investment: () => { renderInvestment(p); renderDuel(p); }, compare: () => renderCompare(p),
+    afford: () => renderAfford(p), refi: () => {}, cash: () => renderCash(px, res), sell: () => renderSell(p, res), timeline: () => renderTimeline(px, res), dashboard: () => renderDashboard(p)})[active]();
+}
+let wait = null;
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.closest('.ev') && !el.dataset.k) return;
+  if (!el.matches('input,select') || ['yearSlider', 'animSpeed', 'planName', 'rfPaid'].includes(el.id)) return;
+  if (el.dataset.sync) $(el.dataset.sync).value = el.value;
+  if (['housePrice', 'bankAppraisal', 'ltvPercent'].includes(el.id)) applyLoan();
+  clearTimeout(wait); wait = setTimeout(() => { refresh(); saveState(); }, 120);
+});
+document.querySelectorAll('.ltv-quick').forEach(b => b.addEventListener('click', () => { $('ltvPercent').value = b.dataset.ltv; applyLoan(); refresh(); saveState(); }));
+$('loanReset').addEventListener('click', () => { applyLoan(); refresh(); saveState(); });
+
+const tabEls = [...document.querySelectorAll('.tab')];
+function openTab(name, focus) {
+  if (name !== 'timeline') pause();
+  active = name;
+  tabEls.forEach(t => { const on = t.dataset.tab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('tab-' + t.dataset.tab).classList.toggle('active', on);
+    if (on && focus) t.focus(); });
+  refresh();
+}
+tabEls.forEach((t, i) => {
+  t.addEventListener('click', () => { openTab(t.dataset.tab); t.scrollIntoView({block: 'nearest', inline: 'center'}); });
+  t.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (d) { e.preventDefault(); openTab(tabEls[(i + d + tabEls.length) % tabEls.length].dataset.tab, true); } });
+});
+
+/* ========== 匯出、列印、主題 ========== */
+function download(href, name) { const a = document.createElement('a'); a.href = href; a.download = name; a.click(); }
+document.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => { const c = charts[b.dataset.dl]; if (c) download(c.toBase64Image(), b.dataset.name + '.png'); }));
+$('exportCsv').addEventListener('click', () => {
+  const p = params(true); if (validate(p)) return;
+  const t = scheduleRows(simulate(p)), url = URL.createObjectURL(new Blob(['\ufeff' + [t.head, ...t.rows].map(r => r.join(',')).join('\r\n')], {type: 'text/csv;charset=utf-8'}));
+  download(url, '房貸還款明細.csv'); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+const root = document.documentElement;
+function setTheme(t) { root.dataset.theme = t; $('themeBtn').textContent = t === 'light' ? '🌙 深色' : '☀️ 淺色'; }
+$('themeBtn').addEventListener('click', () => { const t = root.dataset.theme === 'light' ? 'dark' : 'light'; setTheme(t); store.set('loanCalcTheme', t); refresh(); });
+$('printBtn').addEventListener('click', () => {
+  const old = root.dataset.theme, a = noAnim; noAnim = true; setTheme('light'); refresh();
+  addEventListener('afterprint', () => { noAnim = a; setTheme(old); refresh(); }, {once: true});
+  setTimeout(() => window.print(), 100);
+});
+
+/* ========== 啟動 ========== */
+document.querySelectorAll('.field').forEach((f, i) => { const l = f.querySelector('label'), el = f.querySelector('input,select'); if (l && el) { if (!el.id) el.id = 'sync' + i; l.htmlFor = el.id; } });
+document.querySelectorAll('[data-money]').forEach(el => el.insertAdjacentHTML('afterend', '<div class="money"></div>'));
+setTheme(store.get('loanCalcTheme') === 'light' ? 'light' : 'dark');
+loadState();
+openTab('basic');
+</script>
+</body>
+</html>
